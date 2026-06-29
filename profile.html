@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile — Codec64</title>
+
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="View your Codec64 profile, track your secure cloud storage quota, and access client-side image and video encoding, decoding, and conversion tools.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://codec64.vercel.app/profile.html">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="static/css/styles.css">
+
+  <style>
+    /* ── Profile Layout ────────────────────────────────────────────────────────── */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.5fr;
+      gap: 24px;
+      margin-bottom: 32px;
+    }
+
+    @media (max-width: 800px) {
+      .profile-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Left Panel: Profile Detail Info */
+    .profile-details-card {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 36px 24px;
+    }
+
+    .profile-avatar-outer {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      margin-bottom: 18px;
+    }
+
+    .profile-avatar-outer::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--teal), var(--accent));
+      animation: spin 6s linear infinite;
+      z-index: 0;
+    }
+
+    @keyframes spin {
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .profile-avatar-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: var(--surface2);
+      border: 3px solid var(--bg);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      font-weight: 800;
+      color: var(--teal);
+      z-index: 1;
+    }
+
+    .profile-avatar-inner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-name {
+      font-family: var(--sans);
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 4px;
+    }
+
+    .profile-email {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .profile-meta-item {
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      color: var(--muted2);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Right Panel: Storage Quotas */
+    .profile-stats-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 32px;
+    }
+
+    .stat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .stat-title {
+      font-family: var(--sans);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .stat-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      background: rgba(106, 255, 219, 0.1);
+      border: 1px solid rgba(106, 255, 219, 0.2);
+      color: var(--teal);
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+    }
+
+    .quota-info {
+      margin-bottom: 24px;
+    }
+
+    .quota-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .quota-bar-bg {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .quota-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--teal), var(--accent));
+      border-radius: 4px;
+      transition: width 0.5s ease;
+    }
+
+    .stat-summary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      border-top: 1px solid var(--border);
+      padding-top: 20px;
+    }
+
+    .summary-item h4 {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--muted2);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    .summary-item p {
+      font-family: var(--sans);
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* ── Features Card Grid ─────────────────────────────────────────────────── */
+    .tools-title {
+      font-family: var(--sans);
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .tools-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 48px;
+    }
+
+    .tool-card {
+      border: 1px solid var(--border2);
+      border-radius: 16px;
+      padding: 24px;
+      cursor: pointer;
+      background: var(--surface);
+      text-decoration: none;
+      transition: all 0.25s ease;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tool-card:hover {
+      border-color: var(--accent);
+      background: rgba(124, 106, 255, 0.06);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 30px rgba(124, 106, 255, 0.15);
+    }
+
+    .tool-card.highlight:hover {
+      border-color: var(--teal);
+      background: rgba(106, 255, 219, 0.05);
+      box-shadow: 0 12px 30px rgba(106, 255, 219, 0.12);
+    }
+
+    .tool-icon {
+      font-size: 28px;
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+      transition: background 0.25s;
+    }
+
+    .tool-card:hover .tool-icon {
+      background: rgba(124, 106, 255, 0.15);
+    }
+
+    .tool-card.highlight:hover .tool-icon {
+      background: rgba(106, 255, 219, 0.15);
+    }
+
+    .tool-name {
+      font-family: var(--sans);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .tool-desc {
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Background Orbs -->
+  <div class="orb orb-a" aria-hidden="true"></div>
+  <div class="orb orb-b" aria-hidden="true"></div>
+  <div class="orb orb-c" aria-hidden="true"></div>
+
+  <!-- Page Wrapper -->
+  <div class="wrap" style="max-width: 1000px; padding-top: 32px;">
+    
+    <!-- Profile Grid -->
+    <div class="profile-grid">
+      <!-- Profile Details -->
+      <div class="card profile-details-card">
+        <div class="card-shine"></div>
+        <div class="profile-avatar-outer">
+          <div class="profile-avatar-inner" id="userAvatar">C</div>
+        </div>
+        <h2 class="profile-name" id="userName">User Name</h2>
+        <p class="profile-email" id="userEmail">user@domain.com</p>
+        <div class="profile-meta-item">
+          <span>📅</span> <span id="userJoined">Joined --</span>
+        </div>
+      </div>
+
+      <!-- Cloud Storage Stats -->
+      <div class="card profile-stats-card">
+        <div class="card-shine"></div>
+        <div>
+          <div class="stat-header">
+            <h3 class="stat-title">Cloud Dashboard Space</h3>
+            <span class="stat-badge">Free Tier</span>
+          </div>
+          
+          <div class="quota-info">
+            <div class="quota-label-row">
+              <span>Storage Used</span>
+              <span id="quotaLabel">0 B / 100 MB</span>
+            </div>
+            <div class="quota-bar-bg">
+              <div class="quota-bar" id="quotaBar"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-summary-row">
+          <div class="summary-item">
+            <h4>Saved Carriers</h4>
+            <p id="savedCount">0 files</p>
+          </div>
+          <div class="summary-item">
+            <h4>Max File Size</h4>
+            <p>15 MB</p>
+          </div>
+        </div>
+      </div>
+    </div> <!-- /profile-grid -->
+
+    <!-- SaaS Actions Title -->
+    <h3 class="tools-title">SaaS Security Tools</h3>
+
+    <!-- Actions Cards Grid -->
+    <div class="tools-grid">
+      <!-- Encode Image -->
+      <a href="app.html#encodeView" class="tool-card">
+        <div class="tool-icon">🖼️</div>
+        <h4 class="tool-name">Encode Image</h4>
+        <p class="tool-desc">Hide private photos or structured text inside downloadable PNG container images.</p>
+      </a>
+
+      <!-- Decode Image -->
+      <a href="app.html#decodeView" class="tool-card">
+        <div class="tool-icon">🔍</div>
+        <h4 class="tool-name">Restore Image</h4>
+        <p class="tool-desc">Upload a secret carrier PNG or paste a raw Base64 string to recover original files.</p>
+      </a>
+
+      <!-- Encode Video -->
+      <a href="app.html#videoEncodeView" class="tool-card highlight">
+        <div class="tool-icon" style="color:var(--teal);">🎬</div>
+        <h4 class="tool-name">Encode Video</h4>
+        <p class="tool-desc">Embed and lock video clips up to 15MB inside an image thumbnail. Zero-knowledge model.</p>
+      </a>
+
+      <!-- Convert Format -->
+      <a href="app.html#convertView" class="tool-card">
+        <div class="tool-icon">🔁</div>
+        <h4 class="tool-name">Convert Image</h4>
+        <p class="tool-desc">Quickly convert layouts between PNG, JPEG, and WEBP formats locally.</p>
+      </a>
+
+      <!-- Dashboard Grid Gallery -->
+      <a href="dashboard.html" class="tool-card">
+        <div class="tool-icon">📊</div>
+        <h4 class="tool-name">Saved Files</h4>
+        <p class="tool-desc">Open your cloud cabinet to view, share, download, or delete saved codes.</p>
+      </a>
+    </div>
+
+  </div> <!-- /wrap -->
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="static/js/env.js" onerror="console.info('[Codec64] No env.js — using production config.')"></script>
+  <script src="static/js/config.js"></script>
+  <script src="static/js/auth.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      // 1. Fetch Session Info
+      const session = await window.Auth.getSession();
+      if (!session) {
+        // Redirection should be triggered by auth.js. Just in case:
+        if (window.Auth.isConfigured()) {
+          window.location.href = "login.html";
+        }
+        return;
+      }
+
+      const user = session.user;
+      const meta = user.user_metadata || {};
+      const displayName = meta.display_name || user.email.split("@")[0];
+      const email = user.email;
+      
+      // Avatar setup
+      const avatarSeed = encodeURIComponent(displayName);
+      const avatarUrl = meta.avatar_url || `https://api.dicebear.com/7.x/bottts/svg?seed=${avatarSeed}`;
+      const initial = displayName.charAt(0).toUpperCase();
+
+      // Format Join Date
+      const createdDate = new Date(user.created_at);
+      const formattedDate = createdDate.toLocaleDateString("en-US", {
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+
+      // Update UI Elements
+      document.getElementById("userName").textContent = displayName;
+      document.getElementById("userEmail").textContent = email;
+      document.getElementById("userJoined").textContent = `Member since ${formattedDate}`;
+      
+      const avatarEl = document.getElementById("userAvatar");
+      avatarEl.innerHTML = `<img src="${avatarUrl}" alt="${displayName}" onerror="this.style.display='none'; this.parentNode.textContent='${initial}';">`;
+
+      // Fetch additional profile metrics from Supabase database if configured
+      if (window.Auth.isConfigured()) {
+        try {
+          const client = window.Auth.client;
+          // Get Profile Data
+          const { data: profile, error: pError } = await client
+            .from("profiles")
+            .select("storage_used, storage_limit")
+            .eq("id", user.id)
+            .single();
+
+          if (profile) {
+            updateQuotaUI(profile.storage_used, profile.storage_limit);
+          }
+
+          // Get Saved Carrier Count
+          const { count, error: cError } = await client
+            .from("saved_codes")
+            .select("*", { count: "exact", head: true })
+            .eq("user_id", user.id);
+
+          if (count !== null) {
+            document.getElementById("savedCount").textContent = `${count} files`;
+          }
+        } catch (dbErr) {
+          console.warn("[Profile] Could not fetch database stats. Visual fallback active.", dbErr);
+        }
+      }
+      
+      function updateQuotaUI(used, limit) {
+        const mbLimit = (limit / (1024 * 1024)).toFixed(0);
+        let usedStr = "";
+        if (used < 1024) usedStr = used + " B";
+        else if (used < 1048576) usedStr = (used / 1024).toFixed(1) + " KB";
+        else usedStr = (used / 1048576).toFixed(2) + " MB";
+
+        document.getElementById("quotaLabel").textContent = `${usedStr} / ${mbLimit} MB`;
+        
+        const pct = Math.min(((used / limit) * 100), 100);
+        document.getElementById("quotaBar").style.width = pct + "%";
+      }
+    });
+  </script>
+</body>
+
+</html>

@@ -3,6 +3,10 @@
       "api/convert-heic.js": {
         "memory": 512,
         "maxDuration": 30
+      },
+      "api/get-config.js": {
+        "memory": 128,
+        "maxDuration": 5
       }
     }
   }

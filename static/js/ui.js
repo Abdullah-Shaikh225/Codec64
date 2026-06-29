@@ -298,6 +298,7 @@ function showView(viewId) {
   if (viewId === 'encodeView') trackEvent("feature_selected", "Feature", "Encode");
   else if (viewId === 'decodeView') trackEvent("feature_selected", "Feature", "Decode");
   else if (viewId === 'convertView') trackEvent("feature_selected", "Feature", "Convert");
+  else if (viewId === 'videoEncodeView') trackEvent("feature_selected", "Feature", "Video Encode");
 
   if (viewId === 'onboardingView') {
     if (homeBtn) homeBtn.style.display = 'none';

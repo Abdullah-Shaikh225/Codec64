@@ -154,6 +154,9 @@ function handlePngUpload(file) {
   okEl.style.display = 'none';
   errEl.style.display = 'none';
   document.getElementById('decodedResult').style.display = 'none';
+  // Also hide video result if it exists
+  const videoResult = document.getElementById('decodedVideoResult');
+  if (videoResult) videoResult.style.display = 'none';
   document.getElementById('dropTitle').textContent = file.name;
   document.getElementById('dropSub').textContent = 'Reading hidden data…';
   announce('Reading hidden data from ' + file.name + '…');
@@ -162,9 +165,9 @@ function handlePngUpload(file) {
   reader.onload = async e => {
     try {
       const bytes = new Uint8Array(e.target.result);
-      const str = readPNGPayload(bytes);
+      const result = readPNGPayload(bytes);
 
-      if (!str) {
+      if (!result) {
         throw new Error(
           'No hidden data found in this PNG. ' +
           'Make sure you are uploading the exact file as downloaded from this tool ' +
@@ -173,18 +176,73 @@ function handlePngUpload(file) {
         );
       }
 
+      // ── v2 structured payload ────────────────────────────────────────
+      if (typeof result === 'object' && result.version) {
+        let payloadData = result.data;
+
+        // Handle decryption for v2
+        if (result.isEncrypted) {
+          try {
+            payloadData = await handleDecryption(payloadData);
+          } catch (decryptErr) {
+            throw decryptErr;
+          }
+        }
+
+        // Validate the data URL
+        if (!payloadData.startsWith('data:')) {
+          throw new Error(
+            'Hidden data was found but appears corrupted. ' +
+            'Please try uploading the file again.'
+          );
+        }
+
+        const isVideo = result.payloadType === 'video' || payloadData.startsWith('data:video/');
+        const label = isVideo ? 'video' : 'image';
+
+        okEl.style.display = 'block';
+        okEl.textContent = '⚡ Hidden ' + label + ' found — restoring…';
+        showToast('⚡ Found it — restoring!');
+        announce('Hidden ' + label + ' found. Restoring…');
+
+        setTimeout(() => {
+          okEl.style.display = 'none';
+          if (isVideo) {
+            renderDecodedVideo(payloadData, result.mime);
+          } else {
+            renderDecoded(payloadData);
+          }
+          resetDropZone();
+        }, 600);
+        return;
+      }
+
+      // ── v1 string payload (backward compatible) ─────────────────────
       let dataUrl;
       try {
-        dataUrl = await handleDecryption(str);
+        dataUrl = await handleDecryption(result);
       } catch (decryptErr) {
         throw decryptErr;
       }
 
-      if (!dataUrl.startsWith('data:image/')) {
+      if (!dataUrl.startsWith('data:image/') && !dataUrl.startsWith('data:video/')) {
         throw new Error(
           'Hidden data was found but appears corrupted. ' +
           'Please try uploading the file again, or use the paste box below.'
         );
+      }
+
+      // v1 video support (if someone manually built a v1 video carrier)
+      if (dataUrl.startsWith('data:video/')) {
+        okEl.style.display = 'block';
+        okEl.textContent = '⚡ Hidden video found — restoring…';
+        showToast('⚡ Found it — restoring!');
+        setTimeout(() => {
+          okEl.style.display = 'none';
+          renderDecodedVideo(dataUrl, null);
+          resetDropZone();
+        }, 600);
+        return;
       }
 
       okEl.style.display = 'block';
@@ -246,10 +304,13 @@ async function decodeFromPaste() {
   }
 }
 
-// ── Core render ───────────────────────────────────────────────────────────────
+// ── Core render (images) ──────────────────────────────────────────────────────
 function renderDecoded(raw) {
   const errEl = document.getElementById('decodeErr');
   errEl.style.display = 'none';
+  // Hide video result if visible
+  const videoResult = document.getElementById('decodedVideoResult');
+  if (videoResult) videoResult.style.display = 'none';
 
   let mime = '';
   let b64 = '';
@@ -353,6 +414,116 @@ function renderDecoded(raw) {
   img.src = blobURL;
 }
 
+// ── Video render ──────────────────────────────────────────────────────────────
+/**
+ * Renders a decoded video payload in a <video> element with playback controls.
+ *
+ * @param {string}      dataUrl  — the full data URL (data:video/mp4;base64,...)
+ * @param {string|null} hintMime — MIME from v2 header, or null to detect from data URL
+ */
+function renderDecodedVideo(dataUrl, hintMime) {
+  const errEl = document.getElementById('decodeErr');
+  errEl.style.display = 'none';
+  // Hide image result
+  document.getElementById('decodedResult').style.display = 'none';
+
+  // Parse data URL
+  const ci = dataUrl.indexOf(',');
+  if (ci === -1) {
+    errEl.style.display = 'block';
+    errEl.textContent = '⚠ Invalid video data — no comma separator found.';
+    return;
+  }
+  const header = dataUrl.substring(0, ci);
+  const mMatch = header.match(/^data:([^;,]+)/);
+  const mime = hintMime || (mMatch ? mMatch[1] : 'video/mp4');
+  const b64 = dataUrl.substring(ci + 1).replace(/\s/g, '');
+
+  // Decode base64 to blob
+  let blobURL = '';
+  try {
+    const parts = [];
+    let offset = 0;
+    while (offset < b64.length) {
+      const slice = b64.slice(offset, offset + ATOB_CHUNK);
+      const binary = atob(slice);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      parts.push(bytes);
+      offset += ATOB_CHUNK;
+    }
+    const blob = new Blob(parts, { type: mime });
+    blobURL = URL.createObjectURL(blob);
+  } catch (e) {
+    errEl.style.display = 'block';
+    errEl.textContent = '⚠ Could not decode the video — the data may be corrupted.';
+    return;
+  }
+
+  const approxBytes = Math.ceil(b64.length * 0.75);
+
+  // Get or create the video result container
+  let container = document.getElementById('decodedVideoResult');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'decodedVideoResult';
+    container.className = 'decoded-result';
+    container.innerHTML = `
+      <div class="decoded-head">
+        <div class="dot dot-g" aria-hidden="true"></div>
+        Video restored successfully
+      </div>
+      <video id="decodedVideo" controls playsinline
+        style="width:100%;max-height:400px;background:#000;border-radius:8px;"></video>
+      <div class="decoded-foot">
+        <span id="decodedVideoMeta">—</span>
+        <button class="btn btn-ghost btn-sm" onclick="downloadDecodedVideo()"
+          aria-label="Download the restored video">⬇ Download Video</button>
+      </div>`;
+    // Insert after decodedResult
+    const imgResult = document.getElementById('decodedResult');
+    imgResult.parentNode.insertBefore(container, imgResult.nextSibling);
+  }
+
+  const video = document.getElementById('decodedVideo');
+
+  // Cleanup previous blob
+  if (video._blobURL) URL.revokeObjectURL(video._blobURL);
+  video._blobURL = blobURL;
+  video._mime = mime;
+  video._approxBytes = approxBytes;
+
+  video.onloadedmetadata = () => {
+    if (typeof trackEvent === 'function') {
+      trackEvent('video_restored', 'Processing', 'Decode');
+    }
+
+    const fmt = mime.split('/').pop().toUpperCase();
+    const duration = video.duration ? Math.round(video.duration) + 's' : '?';
+    document.getElementById('decodedVideoMeta').textContent =
+      fmt + ' · ~' + formatBytes(approxBytes) +
+      ' · ' + video.videoWidth + '×' + video.videoHeight + 'px · ' + duration;
+
+    container.style.display = 'block';
+    container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    showToast('Video restored!');
+    announce('Video restored: ' + fmt + ', ' + duration + '.');
+    setStep(3);
+  };
+
+  video.onerror = () => {
+    URL.revokeObjectURL(blobURL);
+    video._blobURL = '';
+    errEl.style.display = 'block';
+    errEl.textContent = '⚠ Could not play the video. The file may be corrupted or the format unsupported.';
+    announce('Error: could not play the decoded video.');
+    video.src = '';
+  };
+
+  video.src = blobURL;
+}
+
 // ── Download decoded image ────────────────────────────────────────────────────
 function downloadDecoded() {
   const img = document.getElementById('decodedImg');
@@ -368,6 +539,21 @@ function downloadDecoded() {
   announce('Download started: ' + name);
 }
 
+// ── Download decoded video ────────────────────────────────────────────────────
+function downloadDecodedVideo() {
+  const video = document.getElementById('decodedVideo');
+  if (!video || !video._blobURL) return;
+  const ext = (video._mime || 'video/mp4').split('/').pop();
+  const name = 'restored-video.' + ext;
+  const a = document.createElement('a');
+  a.href = video._blobURL;
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  announce('Download started: ' + name);
+}
+
 function clearDecode() {
   document.getElementById('pasteArea').value = '';
   document.getElementById('decodeErr').style.display = 'none';
@@ -375,5 +561,10 @@ function clearDecode() {
   const img = document.getElementById('decodedImg');
   if (img._blobURL) { URL.revokeObjectURL(img._blobURL); img._blobURL = ''; }
   img.src = '';
+  // Cleanup video result
+  const videoResult = document.getElementById('decodedVideoResult');
+  if (videoResult) videoResult.style.display = 'none';
+  const video = document.getElementById('decodedVideo');
+  if (video && video._blobURL) { URL.revokeObjectURL(video._blobURL); video._blobURL = ''; video.src = ''; }
   announce('Cleared paste area.');
 }

@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+
+# Environment variables — NEVER commit these
+.env
+.env.local
+.env.production
+
+# Local dev credentials file — NEVER commit this
+static/js/env.js
+
+# Build outputs
+.vercel/
+dist/
+
+# Environment variables — NEVER commit these
+.env
+.env.local
+.env.production
+
+# Build outputs
+.vercel/
+dist/
+
+.vercel

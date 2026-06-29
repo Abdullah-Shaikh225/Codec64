@@ -1,15 +1,21 @@
 /**
- * pngHandler.js  — FIXED VERSION
+ * pngHandler.js — v2 Carrier PNG Format
  *
- * Root-cause fixes:
- *  1. readPNGPayload now searches the ENTIRE file for the marker,
- *     not just from findIEND() offset — IEND detection was fragile and
- *     could return -1 on valid PNGs, making the tail search never run.
- *  2. TextDecoder latin1 replaced with manual charCodeAt loop for the
- *     payload decode — avoids browser inconsistencies with latin1 alias.
- *  3. appendPayloadToPNG now writes a 4-byte length prefix before the
- *     payload so readPNGPayload can verify it read the exact right amount.
- *  4. findIEND is more defensive and handles chunked iteration correctly.
+ * v1 format (legacy, still fully supported for reading):
+ *   [PNG bytes] + [marker 16B] + [4-byte payload length] + [payload string]
+ *
+ * v2 format (new):
+ *   [PNG bytes] + [marker 16B] + [version 1B] + [type 1B] + [MIME len 4B]
+ *   + [MIME string NB] + [encrypted flag 1B] + [payload len 4B] + [payload NB]
+ *
+ * Detection: After the marker, if the first byte is 0x02 → v2.
+ * In v1 the first 4 bytes are a big-endian length; the first byte is
+ * typically 0x00 for payloads < 16 MB, so 0x02 is unambiguous.
+ *
+ * readPNGPayload() returns:
+ *   - v1: a plain string (data URL or encrypted JSON)
+ *   - v2: an object { version, payloadType, mime, isEncrypted, data }
+ *   - null if no payload found
  */
 
 // ── PNG signature ─────────────────────────────────────────────────────────────
@@ -30,7 +36,12 @@ function markerBytes() {
   return b;
 }
 
-// ── Writer ────────────────────────────────────────────────────────────────────
+// ── v2 constants ──────────────────────────────────────────────────────────────
+const CARRIER_VERSION_2 = 0x02;
+const PAYLOAD_TYPE_IMAGE = 0x01;
+const PAYLOAD_TYPE_VIDEO = 0x02;
+
+// ── v1 Writer (unchanged — used by existing image encoder) ────────────────────
 /**
  * Appends [marker + 4-byte-length + payload] after the PNG IEND chunk.
  * The length prefix lets the reader verify it got everything.
@@ -62,15 +73,91 @@ function appendPayloadToPNG(pngBytes, payload) {
   return out;
 }
 
+// ── v2 Writer ─────────────────────────────────────────────────────────────────
+/**
+ * Appends the v2 carrier header + payload after the PNG IEND chunk.
+ *
+ * Layout after marker:
+ *   [version 1B] [type 1B] [MIME len 4B] [MIME NB] [encrypted 1B] [payload len 4B] [payload NB]
+ *
+ * @param {Uint8Array} pngBytes     — valid PNG file bytes
+ * @param {string}     payload      — the data to embed (base64 string or encrypted JSON string)
+ * @param {number}     payloadType  — PAYLOAD_TYPE_IMAGE (0x01) or PAYLOAD_TYPE_VIDEO (0x02)
+ * @param {string}     mimeType     — original file MIME, e.g. 'video/mp4' or 'image/png'
+ * @param {boolean}    isEncrypted  — whether the payload is encrypted
+ * @returns {Uint8Array}
+ */
+function appendPayloadToPNGv2(pngBytes, payload, payloadType, mimeType, isEncrypted) {
+  const marker = markerBytes();
+
+  // Encode MIME string as bytes
+  const mimeBytes = new Uint8Array(mimeType.length);
+  for (let i = 0; i < mimeType.length; i++) mimeBytes[i] = mimeType.charCodeAt(i) & 0xff;
+
+  // Encode payload as bytes
+  const payLen = payload.length;
+  const payBuf = new Uint8Array(payLen);
+  for (let i = 0; i < payLen; i++) payBuf[i] = payload.charCodeAt(i) & 0xff;
+
+  // Build header:
+  //   version(1) + type(1) + mimeLen(4) + mime(N) + encrypted(1) + payloadLen(4)
+  const headerSize = 1 + 1 + 4 + mimeType.length + 1 + 4;
+  const header = new Uint8Array(headerSize);
+  let pos = 0;
+
+  // Version
+  header[pos++] = CARRIER_VERSION_2;
+
+  // Payload type
+  header[pos++] = payloadType;
+
+  // MIME length (4 bytes big-endian)
+  const mLen = mimeType.length;
+  header[pos++] = (mLen >>> 24) & 0xff;
+  header[pos++] = (mLen >>> 16) & 0xff;
+  header[pos++] = (mLen >>> 8) & 0xff;
+  header[pos++] = mLen & 0xff;
+
+  // MIME string
+  header.set(mimeBytes, pos);
+  pos += mLen;
+
+  // Encryption flag
+  header[pos++] = isEncrypted ? 0x01 : 0x00;
+
+  // Payload length (4 bytes big-endian)
+  header[pos++] = (payLen >>> 24) & 0xff;
+  header[pos++] = (payLen >>> 16) & 0xff;
+  header[pos++] = (payLen >>> 8) & 0xff;
+  header[pos++] = payLen & 0xff;
+
+  // Assemble: PNG + marker + header + payload
+  const totalSize = pngBytes.length + marker.length + headerSize + payLen;
+  const out = new Uint8Array(totalSize);
+  let offset = 0;
+
+  out.set(pngBytes, offset);         offset += pngBytes.length;
+  out.set(marker, offset);           offset += marker.length;
+  out.set(header, offset);           offset += headerSize;
+  out.set(payBuf, offset);
+
+  return out;
+}
+
 // ── Reader ────────────────────────────────────────────────────────────────────
 /**
  * Searches the ENTIRE file for the marker (after PNG signature).
- * This is intentionally broad — IEND-detection failures won't block recovery.
+ * Detects v1 vs v2 format and returns accordingly:
+ *
+ *   v1 → string (data URL or encrypted JSON)
+ *   v2 → { version: 2, payloadType: 'image'|'video', mime: string,
+ *           isEncrypted: boolean, data: string }
+ *   not found → null
  *
  * Falls back to legacy tEXt chunk for files made with the old method.
  *
  * @param  {Uint8Array} bytes
- * @returns {string|null}
+ * @returns {string|object|null}
  */
 function readPNGPayload(bytes) {
   if (!isPNG(bytes)) return null;
@@ -79,7 +166,6 @@ function readPNGPayload(bytes) {
   const mLen = marker.length;
 
   // ── Strategy 1: scan whole file for marker ─────────────────────────────
-  // Start at byte 8 (after PNG sig) to avoid false positives in the sig itself.
   const searchEnd = bytes.length - mLen;
   for (let i = 8; i <= searchEnd; i++) {
     // Quick first-byte check before full comparison
@@ -94,7 +180,14 @@ function readPNGPayload(bytes) {
     // Marker found at position i
     const afterMarker = i + mLen;
 
-    // Read 4-byte length prefix if present
+    // ── Detect v2 vs v1 ─────────────────────────────────────────────────
+    // v2: first byte after marker is CARRIER_VERSION_2 (0x02)
+    // v1: first byte is part of a 4-byte length, typically 0x00 for <16MB payloads
+    if (afterMarker < bytes.length && bytes[afterMarker] === CARRIER_VERSION_2) {
+      return readV2Payload(bytes, afterMarker);
+    }
+
+    // ── v1: read 4-byte length prefix ───────────────────────────────────
     if (afterMarker + 4 <= bytes.length) {
       const payLen = ((bytes[afterMarker] << 24) |
         (bytes[afterMarker + 1] << 16) |
@@ -105,7 +198,6 @@ function readPNGPayload(bytes) {
       const payEnd = payStart + payLen;
 
       if (payLen > 0 && payEnd <= bytes.length) {
-        // Decode bytes → string without TextDecoder to avoid latin1 quirks
         const chars = new Array(payLen);
         for (let k = 0; k < payLen; k++) chars[k] = String.fromCharCode(bytes[payStart + k]);
         const result = chars.join('');
@@ -119,7 +211,6 @@ function readPNGPayload(bytes) {
     const chars = new Array(tail.length);
     for (let k = 0; k < tail.length; k++) chars[k] = String.fromCharCode(tail[k]);
     const result = chars.join('');
-    // Accept both plain data URLs and encrypted JSON payloads
     if (result.startsWith('data:') || result.startsWith('{')) return result;
   }
 
@@ -127,7 +218,60 @@ function readPNGPayload(bytes) {
   return readPNGTextChunk(bytes, 'b64codec');
 }
 
-// ── IEND finder (kept, used by nothing critical now but kept for compat) ───────
+// ── v2 payload parser ─────────────────────────────────────────────────────────
+/**
+ * Parses a v2 header starting at `offset` (the version byte position).
+ *
+ * @param {Uint8Array} bytes   — full file bytes
+ * @param {number}     offset  — position of the version byte
+ * @returns {object|null}
+ */
+function readV2Payload(bytes, offset) {
+  let pos = offset;
+
+  // Version (already verified as 0x02)
+  const version = bytes[pos++];
+
+  // Payload type
+  if (pos >= bytes.length) return null;
+  const typeByte = bytes[pos++];
+  const payloadType = typeByte === PAYLOAD_TYPE_VIDEO ? 'video' : 'image';
+
+  // MIME length (4 bytes big-endian)
+  if (pos + 4 > bytes.length) return null;
+  const mimeLen = readU32(bytes, pos);
+  pos += 4;
+
+  // MIME string
+  if (pos + mimeLen > bytes.length) return null;
+  const mime = readStr(bytes, pos, mimeLen);
+  pos += mimeLen;
+
+  // Encryption flag
+  if (pos >= bytes.length) return null;
+  const isEncrypted = bytes[pos++] === 0x01;
+
+  // Payload length (4 bytes big-endian)
+  if (pos + 4 > bytes.length) return null;
+  const payLen = readU32(bytes, pos);
+  pos += 4;
+
+  // Payload data
+  if (pos + payLen > bytes.length) return null;
+  const chars = new Array(payLen);
+  for (let k = 0; k < payLen; k++) chars[k] = String.fromCharCode(bytes[pos + k]);
+  const data = chars.join('');
+
+  return {
+    version: version,
+    payloadType: payloadType,
+    mime: mime,
+    isEncrypted: isEncrypted,
+    data: data
+  };
+}
+
+// ── IEND finder (kept for compat) ─────────────────────────────────────────────
 function findIEND(bytes) {
   let offset = 8;
   while (offset + 12 <= bytes.length) {
@@ -212,3 +356,4 @@ function readStr(b, o, n) {
   for (let i = 0; i < n && o + i < b.length; i++) s += String.fromCharCode(b[o + i]);
   return s;
 }
+

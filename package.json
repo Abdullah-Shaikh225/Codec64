@@ -3,10 +3,18 @@
     "version": "1.0.0",
     "private": true,
     "description": "Client-side base64 image encoder/decoder with optional password protection",
+    "scripts": {
+        "dev": "http-server -p 3000 -o --cors"
+    },
     "dependencies": {
-      "sharp": "^0.33.0"
+        "@supabase/supabase-js": "^2.108.2",
+        "sharp": "^0.33.0"
+    },
+    "devDependencies": {
+        "http-server": "^14.1.1",
+        "vercel": "latest"
     },
     "engines": {
-      "node": ">=18"
+        "node": ">=18"
     }
-  }
+}

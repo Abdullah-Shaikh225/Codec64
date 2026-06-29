@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign Up — Codec64</title>
+
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Create a free Codec64 account to save your private carrier PNGs, track your encoding files, and access secure cloud storage.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://codec64.vercel.app/signup.html">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="static/css/styles.css">
+</head>
+
+<body>
+
+  <!-- Background Orbs -->
+  <div class="orb orb-a" aria-hidden="true"></div>
+  <div class="orb orb-b" aria-hidden="true"></div>
+  <div class="orb orb-c" aria-hidden="true"></div>
+
+  <!-- Main Content Wrapper -->
+  <div class="auth-page-wrap">
+    <div class="auth-card">
+      <div class="auth-header">
+        <a href="index.html" class="auth-logo" aria-label="Codec64 Home">
+          <span class="auth-logo-dot"></span> Codec64
+        </a>
+        <h1 class="auth-title">Create Account</h1>
+        <p class="auth-subtitle">Sign up to track and store your private files</p>
+      </div>
+
+      <!-- Error / Success Alert Box -->
+      <div id="authAlert" class="alert auth-alert" role="alert"></div>
+
+      <!-- Sign Up Form -->
+      <form id="signupForm" novalidate>
+        <!-- Full Name Input -->
+        <div class="form-group">
+          <label for="nameInput" class="form-label">Display Name / Nickname</label>
+          <input type="text" id="nameInput" class="form-input" placeholder="Alex Carter" required autocomplete="name">
+        </div>
+
+        <!-- Email Input -->
+        <div class="form-group">
+          <label for="emailInput" class="form-label">Email Address</label>
+          <input type="email" id="emailInput" class="form-input" placeholder="name@domain.com" required autocomplete="email">
+        </div>
+
+        <!-- Password Input -->
+        <div class="form-group">
+          <label for="passwordInput" class="form-label">Password</label>
+          <div class="password-container">
+            <input type="password" id="passwordInput" class="form-input" placeholder="••••••••" required autocomplete="new-password">
+            <button type="button" id="passwordToggleBtn" class="password-toggle-btn" aria-label="Toggle password visibility">Show</button>
+          </div>
+          <!-- Password Strength Indicator -->
+          <div class="password-strength">
+            <div class="strength-bar-bg">
+              <div class="strength-bar" id="strengthBar"></div>
+            </div>
+            <span class="strength-text" id="strengthText">Min 8 chars, must contain number + letter</span>
+          </div>
+        </div>
+
+        <!-- Action / Submit Button -->
+        <button type="submit" id="submitBtn" class="btn btn-primary btn-auth-submit">
+          Create Account ➔
+        </button>
+      </form>
+
+      <!-- Google OAuth -->
+      <div>
+        <div class="auth-divider">or continue with</div>
+        <button type="button" id="googleLoginBtn" class="btn-social">
+          <svg class="google-icon" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z" fill="#EA4335"/>
+          </svg>
+          Google Account
+        </button>
+      </div>
+
+      <!-- Auth Page Toggle -->
+      <div class="auth-footer">
+        Already have an account? <a href="login.html" class="auth-footer-link">Log In</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="static/js/env.js" onerror="console.info('[Codec64] No env.js — using production config.')"></script>
+  <script src="static/js/config.js"></script>
+  <script src="static/js/auth.js"></script>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const signupForm = document.getElementById("signupForm");
+      const nameInput = document.getElementById("nameInput");
+      const emailInput = document.getElementById("emailInput");
+      const passwordInput = document.getElementById("passwordInput");
+      const passwordToggleBtn = document.getElementById("passwordToggleBtn");
+      const strengthBar = document.getElementById("strengthBar");
+      const strengthText = document.getElementById("strengthText");
+      const submitBtn = document.getElementById("submitBtn");
+      const googleLoginBtn = document.getElementById("googleLoginBtn");
+      const authAlert = document.getElementById("authAlert");
+
+      // Helper: Show Alert Message
+      function showAlert(msg, className = 'alert-err') {
+        authAlert.textContent = msg;
+        authAlert.className = 'alert auth-alert ' + className;
+        authAlert.style.display = 'block';
+      }
+
+      // Helper: Hide Alert Message
+      function hideAlert() {
+        authAlert.style.display = 'none';
+      }
+
+      // Password Visibility Toggle
+      passwordToggleBtn.addEventListener("click", () => {
+        if (passwordInput.type === "password") {
+          passwordInput.type = "text";
+          passwordToggleBtn.textContent = "Hide";
+        } else {
+          passwordInput.type = "password";
+          passwordToggleBtn.textContent = "Show";
+        }
+      });
+
+      // Real-time Password Strength Check
+      passwordInput.addEventListener("input", () => {
+        const val = passwordInput.value;
+        const result = window.Auth.checkPasswordStrength(val);
+
+        // Update bar width
+        strengthBar.style.width = (result.score * 25) + "%";
+        strengthText.textContent = result.feedback;
+
+        // Colors based on score
+        if (result.score <= 1) {
+          strengthBar.style.backgroundColor = "var(--red)";
+        } else if (result.score === 2) {
+          strengthBar.style.backgroundColor = "var(--amber)";
+        } else if (result.score >= 3) {
+          strengthBar.style.backgroundColor = "var(--teal)";
+        }
+      });
+
+      // Form Submission
+      signupForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        hideAlert();
+
+        const name = nameInput.value.trim();
+        const email = emailInput.value.trim();
+        const password = passwordInput.value;
+
+        // Simple Client Validation
+        if (!name) {
+          showAlert("Please enter a display name.");
+          nameInput.focus();
+          return;
+        }
+        if (!email) {
+          showAlert("Please enter your email address.");
+          emailInput.focus();
+          return;
+        }
+        if (!password) {
+          showAlert("Please enter a secure password.");
+          passwordInput.focus();
+          return;
+        }
+
+        const strength = window.Auth.checkPasswordStrength(password);
+        if (strength.score < 3) {
+          showAlert("Your password is not secure. " + strength.feedback);
+          passwordInput.focus();
+          return;
+        }
+
+        // Loading state
+        submitBtn.disabled = true;
+        submitBtn.style.opacity = "0.7";
+        const originalText = submitBtn.textContent;
+        submitBtn.textContent = "Creating Account...";
+
+        try {
+          const data = await window.Auth.signUp(email, password, name);
+          
+          if (data && data.session) {
+            showAlert("Account created successfully! Redirecting to your cabinet...", "alert-ok");
+            setTimeout(() => {
+              window.location.href = "dashboard.html";
+            }, 1500);
+          } else {
+            showAlert("Account created! Please check your email to verify your address before logging in.", "alert-ok");
+            signupForm.reset();
+            strengthBar.style.width = "0%";
+            strengthText.textContent = "Min 8 chars, must contain number + letter";
+            
+            // Re-enable and reset submit button
+            submitBtn.disabled = false;
+            submitBtn.style.opacity = "1";
+            submitBtn.textContent = originalText;
+          }
+        } catch (err) {
+          showAlert(err.message || "Sign up failed. Please check your credentials and try again.");
+          submitBtn.disabled = false;
+          submitBtn.style.opacity = "1";
+          submitBtn.textContent = originalText;
+        }
+      });
+
+      // Google OAuth
+      googleLoginBtn.addEventListener("click", async () => {
+        hideAlert();
+        try {
+          await window.Auth.signInWithGoogle();
+        } catch (err) {
+          showAlert(err.message || "Google Authentication failed. Please try again.");
+        }
+      });
+    });
+  </script>
+</body>
+
+</html>

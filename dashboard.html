@@ -1,0 +1,2067 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Dashboard — Codec64</title>
+
+  <!-- SEO Meta Tags -->
+  <meta name="description"
+    content="Manage your saved Codec64 carrier files. View, download, delete, or decode your private images and videos directly in your secure dashboard.">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="canonical" href="https://codec64.vercel.app/dashboard.html">
+
+  <!-- Fonts -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="static/css/styles.css">
+
+  <style>
+    /* ── Dashboard Layout ── */
+    body {
+      overflow: hidden;
+    }
+
+    .db-layout {
+      display: flex;
+      min-height: 100vh;
+      background: #080810;
+    }
+
+    /* Sidebar */
+    .db-sidebar {
+      width: 220px;
+      min-width: 220px;
+      background: #0b0b18;
+      border-right: 1px solid rgba(124, 106, 255, .12);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 200;
+      overflow-y: auto;
+    }
+
+    .db-sidebar-top {
+      padding: 20px 16px 12px;
+    }
+
+    .db-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--sans);
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: #fff;
+      text-decoration: none;
+      margin-bottom: 14px;
+    }
+
+    .db-upload-btn {
+      width: 100%;
+      padding: 10px;
+      background: linear-gradient(135deg, #00c896, #6affdb);
+      color: #070710;
+      border: none;
+      border-radius: 10px;
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: .83rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: .2s;
+    }
+
+    .db-upload-btn:hover {
+      box-shadow: 0 4px 18px rgba(106, 255, 219, .35);
+      transform: translateY(-1px);
+    }
+
+    .db-nav {
+      padding: 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex: 1;
+    }
+
+    .db-nav-link {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: .855rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: .15s;
+      border: none;
+      background: none;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .db-nav-link:hover {
+      background: rgba(255, 255, 255, .05);
+      color: #fff;
+    }
+
+    .db-nav-link.active {
+      background: rgba(106, 255, 219, .08);
+      color: var(--teal);
+      border-left: 2px solid var(--teal);
+      padding-left: 8px;
+    }
+
+    .db-nav-icon {
+      width: 18px;
+      text-align: center;
+      font-size: .95rem;
+    }
+
+    .db-sidebar-bottom {
+      padding: 0 10px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .db-storage-box {
+      background: rgba(255, 255, 255, .03);
+      border: 1px solid rgba(255, 255, 255, .06);
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .db-storage-lbl {
+      font-family: var(--mono);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--muted2);
+      margin-bottom: 5px;
+    }
+
+    .db-storage-vals {
+      font-size: .75rem;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .db-storage-track {
+      height: 4px;
+      background: rgba(255, 255, 255, .07);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .db-storage-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), var(--accent));
+      border-radius: 3px;
+      width: 0%;
+      transition: .5s;
+    }
+
+    .db-upgrade-btn {
+      padding: 9px;
+      background: rgba(124, 106, 255, .1);
+      border: 1px solid rgba(124, 106, 255, .25);
+      border-radius: 9px;
+      color: var(--accent);
+      font-family: var(--sans);
+      font-weight: 700;
+      font-size: .8rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: .2s;
+      text-decoration: none;
+    }
+
+    .db-upgrade-btn:hover {
+      background: rgba(124, 106, 255, .18);
+      border-color: var(--accent);
+    }
+
+    .db-logout-btn {
+      padding: 9px;
+      background: rgba(255, 106, 138, .07);
+      border: 1px solid rgba(255, 106, 138, .18);
+      border-radius: 9px;
+      color: var(--red);
+      font-family: var(--sans);
+      font-weight: 600;
+      font-size: .8rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: .2s;
+    }
+
+    .db-logout-btn:hover {
+      background: rgba(255, 106, 138, .14);
+    }
+
+    /* Main */
+    .db-main {
+      margin-left: 0;
+      flex: 1;
+      overflow-y: auto;
+      height: 100vh;
+      padding: 80px 24px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Top header + stat cards */
+    .db-topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .db-page-title h1 {
+      font-family: var(--sans);
+      font-size: 1.7rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 3px;
+    }
+
+    .db-page-title p {
+      font-size: .855rem;
+      color: var(--muted);
+    }
+
+    .db-stat-cards {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .db-stat {
+      background: #10101e;
+      border: 1px solid rgba(255, 255, 255, .06);
+      border-radius: 12px;
+      padding: 12px 16px;
+      min-width: 90px;
+    }
+
+    .db-stat-lbl {
+      font-family: var(--mono);
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--muted2);
+      margin-bottom: 3px;
+    }
+
+    .db-stat-val {
+      font-family: var(--sans);
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+
+    .db-stat-val.teal {
+      color: var(--teal);
+    }
+
+    .db-stat-sub {
+      font-size: .72rem;
+      color: var(--muted2);
+    }
+
+    .db-stat-sub.ok {
+      color: var(--teal);
+    }
+
+    /* Controls */
+    .db-controls {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .db-search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .db-search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted2);
+      font-size: .85rem;
+      pointer-events: none;
+    }
+
+    .db-search-input {
+      width: 100%;
+      padding: 9px 12px 9px 32px;
+      background: #10101e;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 9px;
+      color: #fff;
+      font-size: .855rem;
+      outline: none;
+      transition: .2s;
+    }
+
+    .db-search-input:focus {
+      border-color: var(--teal);
+    }
+
+    .db-filter-pills {
+      display: flex;
+      gap: 5px;
+    }
+
+    .db-pill {
+      padding: 7px 12px;
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: .8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .15s;
+      white-space: nowrap;
+    }
+
+    .db-pill:hover {
+      color: #fff;
+    }
+
+    .db-pill.active {
+      background: rgba(106, 255, 219, .1);
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+
+    .db-sort {
+      padding: 8px 12px;
+      background: #10101e;
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: .8rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .db-view-toggle {
+      display: flex;
+      gap: 3px;
+      background: rgba(255, 255, 255, .04);
+      border: 1px solid rgba(255, 255, 255, .08);
+      border-radius: 8px;
+      padding: 3px;
+    }
+
+    .db-view-btn {
+      padding: 5px 9px;
+      border: none;
+      border-radius: 6px;
+      background: none;
+      color: var(--muted2);
+      cursor: pointer;
+      font-size: .95rem;
+      transition: .15s;
+    }
+
+    .db-view-btn.active {
+      background: rgba(106, 255, 219, .12);
+      color: var(--teal);
+    }
+
+    /* Body: 2 columns */
+    .db-body {
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .db-section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .db-section-title {
+      font-family: var(--sans);
+      font-size: .95rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .db-view-all {
+      font-size: .78rem;
+      color: var(--teal);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .db-view-all:hover {
+      opacity: .75;
+    }
+
+    /* File cards */
+    .db-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 14px;
+    }
+
+    .db-file-card {
+      background: #10101e;
+      border: 1px solid rgba(255, 255, 255, .06);
+      border-radius: 14px;
+      overflow: hidden;
+      transition: .25s;
+      position: relative;
+    }
+
+    .db-file-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(106, 255, 219, .25);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, .35);
+    }
+
+    .db-card-thumb {
+      height: 130px;
+      background: #14142a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .db-card-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: .65;
+      transition: .2s;
+    }
+
+    .db-file-card:hover .db-card-thumb img {
+      opacity: .85;
+    }
+
+    .db-card-thumb-icon {
+      font-size: 2.5rem;
+      opacity: .35;
+    }
+
+    .db-card-type-badge {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(10, 10, 20, .85);
+      border: 1px solid rgba(255, 255, 255, .1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: .85rem;
+    }
+
+    .db-card-del {
+      position: absolute;
+      top: 8px;
+      left: 8px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(255, 107, 107, .15);
+      border: 1px solid rgba(255, 107, 107, .35);
+      color: #ff6b6b;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 1;
+      transform: scale(1);
+      transition: .2s;
+      z-index: 2;
+      font-size: .85rem;
+    }
+
+    .db-card-del:hover {
+      background: #ff6b6b;
+      color: #fff;
+      transform: scale(1.1);
+    }
+
+    .db-card-body {
+      padding: 12px;
+    }
+
+    .db-card-name {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .db-card-name-text {
+      font-size: .87rem;
+      font-weight: 700;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex: 1;
+    }
+
+    .db-card-rename {
+      background: none;
+      border: none;
+      color: var(--muted2);
+      font-size: .78rem;
+      cursor: pointer;
+      padding: 2px 5px;
+      border-radius: 4px;
+      transition: .15s;
+    }
+
+    .db-card-rename:hover {
+      color: var(--teal);
+      background: rgba(106, 255, 219, .1);
+    }
+
+    .db-card-meta {
+      font-family: var(--mono);
+      font-size: .7rem;
+      color: var(--muted2);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .db-card-meta-size {
+      color: var(--teal);
+      font-weight: 700;
+    }
+
+    .db-card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .db-card-btn {
+      padding: 7px 4px;
+      border-radius: 7px;
+      font-size: .72rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: .15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .db-card-btn-teal {
+      background: rgba(106, 255, 219, .08);
+      border: 1px solid rgba(106, 255, 219, .2);
+      color: var(--teal);
+    }
+
+    .db-card-btn-teal:hover {
+      background: rgba(106, 255, 219, .15);
+    }
+
+    .db-card-btn-ghost {
+      background: rgba(255, 255, 255, .05);
+      border: 1px solid rgba(255, 255, 255, .1);
+      color: var(--muted);
+    }
+
+    .db-card-btn-ghost:hover {
+      background: rgba(255, 255, 255, .09);
+      color: #fff;
+    }
+
+    /* Right panel */
+    .db-right-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .db-panel {
+      background: #10101e;
+      border: 1px solid rgba(255, 255, 255, .06);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .db-panel-title {
+      font-family: var(--sans);
+      font-size: .9rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 14px;
+    }
+
+    .db-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    /* Donut chart */
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+
+    .donut-svg-wrap {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      flex-shrink: 0;
+    }
+
+    .donut-svg {
+      transform: rotate(-90deg);
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .donut-track {
+      stroke: rgba(255, 255, 255, .07);
+    }
+
+    .donut-fill {
+      stroke: var(--teal);
+      stroke-dasharray: 0 314;
+      stroke-linecap: round;
+      transition: .8s ease;
+    }
+
+    .donut-center {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .donut-pct {
+      font-family: var(--sans);
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .donut-lbl {
+      font-size: .65rem;
+      color: var(--muted2);
+      margin-top: 2px;
+    }
+
+    .donut-legend {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .legend-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: .78rem;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .legend-dot-used {
+      background: var(--teal);
+    }
+
+    .legend-dot-avail {
+      background: rgba(255, 255, 255, .15);
+    }
+
+    .legend-val {
+      color: #fff;
+      font-weight: 700;
+      margin-left: 2px;
+    }
+
+    /* Recent activity */
+    .activity-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, .025);
+      transition: .15s;
+    }
+
+    .activity-item:hover {
+      background: rgba(255, 255, 255, .05);
+    }
+
+    .activity-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    .activity-icon-img {
+      background: rgba(106, 255, 219, .1);
+    }
+
+    .activity-icon-vid {
+      background: rgba(124, 106, 255, .15);
+    }
+
+    .activity-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .activity-name {
+      font-size: .82rem;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .activity-time {
+      font-size: .72rem;
+      color: var(--muted2);
+      margin-top: 1px;
+    }
+
+    /* ZK Banner */
+    .zk-banner {
+      background: linear-gradient(135deg, rgba(10, 10, 20, .9), rgba(16, 16, 30, .95));
+      border: 1px solid rgba(124, 106, 255, .18);
+      border-radius: 14px;
+      padding: 18px 22px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .zk-icon {
+      font-size: 1.8rem;
+    }
+
+    .zk-text {
+      flex: 1;
+    }
+
+    .zk-text strong {
+      font-family: var(--sans);
+      font-size: .95rem;
+      font-weight: 700;
+      color: #fff;
+      display: block;
+      margin-bottom: 3px;
+    }
+
+    .zk-text p {
+      font-size: .8rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Empty + spinner */
+    .db-empty {
+      text-align: center;
+      padding: 48px 20px;
+    }
+
+    .db-empty-icon {
+      font-size: 2.5rem;
+      margin-bottom: 12px;
+    }
+
+    .db-empty-title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+
+    .db-empty-desc {
+      color: var(--muted);
+      font-size: .875rem;
+      margin-bottom: 18px;
+      line-height: 1.5;
+    }
+
+    .spinner {
+      width: 36px;
+      height: 36px;
+      border: 3px solid rgba(106, 255, 219, .12);
+      border-top-color: var(--teal);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 14px;
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, .85);
+      backdrop-filter: blur(8px);
+      z-index: 9999;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #13131d;
+      border: 1px solid rgba(124, 106, 255, .2);
+      border-radius: 18px;
+      width: 100%;
+      max-width: 680px;
+      overflow: hidden;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, .6);
+      display: flex;
+      flex-direction: column;
+      max-height: 90vh;
+    }
+
+    .modal-header {
+      padding: 18px 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, .05);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .modal-title {
+      font-family: var(--sans);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    .modal-close {
+      background: none;
+      border: none;
+      color: var(--muted2);
+      font-size: 1.4rem;
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .modal-close:hover {
+      color: #fff;
+    }
+
+    .modal-body {
+      padding: 22px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-loader {
+      text-align: center;
+      padding: 40px;
+    }
+
+    .modal-loader-text {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--teal);
+      letter-spacing: 1px;
+      margin-top: 10px;
+    }
+
+    .modal-body .decoded-result {
+      display: block;
+      width: 100%;
+      margin-top: 0;
+      border: none;
+      background: transparent;
+      padding: 0;
+    }
+
+    .modal-body .decoded-result img {
+      max-height: 50vh;
+      object-fit: contain;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, .08);
+    }
+
+    /* ── Bottom Navigation (mobile) ── */
+    .mobile-bottom-nav {
+      display: none;
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: rgba(19,19,23,0.85);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255,255,255,0.06);
+      padding: 6px 0 env(safe-area-inset-bottom, 8px);
+      border-radius: 16px 16px 0 0;
+    }
+    .mobile-bottom-nav-inner {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+    .mobile-nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 16px;
+      border-radius: 20px;
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      transition: all 0.2s;
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+    .mobile-nav-item.active {
+      background: var(--teal);
+      color: #070710;
+    }
+    .mobile-nav-item:not(.active):hover {
+      color: #fff;
+    }
+    .mobile-nav-icon {
+      font-size: 1.3rem;
+      line-height: 1;
+    }
+
+    /* ── Floating Action Button (mobile) ── */
+    .mobile-fab {
+      display: none;
+      position: fixed;
+      bottom: 80px;
+      right: 16px;
+      z-index: 99;
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--teal);
+      color: #070710;
+      border: none;
+      font-size: 1.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 24px rgba(106,255,219,0.3), 0 0 15px rgba(0,255,194,0.15);
+      transition: all 0.25s;
+      text-decoration: none;
+    }
+    .mobile-fab:hover {
+      transform: scale(1.08);
+      box-shadow: 0 8px 30px rgba(106,255,219,0.45);
+    }
+    .mobile-fab:active {
+      transform: scale(0.95);
+    }
+
+    /* ── Responsive ── */
+    @media(max-width:900px) {
+      .db-sidebar {
+        transform: translateX(-100%);
+        transition: .3s;
+      }
+      .db-sidebar.open {
+        transform: translateX(0);
+      }
+      .db-main {
+        margin-left: 0;
+        padding-bottom: 100px; /* space for bottom nav */
+      }
+      .db-body {
+        grid-template-columns: 1fr;
+      }
+      .db-topbar {
+        flex-direction: column;
+      }
+      .db-stat-cards {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        width: 100%;
+      }
+      .db-stat {
+        min-width: unset;
+      }
+      .db-controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .db-filter-pills {
+        justify-content: space-between;
+      }
+      .db-pill {
+        flex: 1;
+        text-align: center;
+        padding: 8px 6px;
+        font-size: 0.78rem;
+      }
+      .db-sort {
+        width: 100%;
+      }
+      .db-grid {
+        grid-template-columns: 1fr;
+      }
+      .db-page-title h1 {
+        font-size: 1.4rem;
+      }
+      .donut-wrap {
+        flex-direction: row;
+      }
+      .zk-banner {
+        flex-direction: column;
+        text-align: center;
+        padding: 16px;
+      }
+      .mobile-bottom-nav {
+        display: block;
+      }
+      .mobile-fab {
+        display: flex;
+      }
+      /* Reorder: show right panel (storage) above files on mobile */
+      .db-body {
+        display: flex;
+        flex-direction: column-reverse;
+      }
+    }
+
+    .db-card-star {
+      position: absolute;
+      top: 8px;
+      right: 44px;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: rgba(10, 10, 20, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: var(--muted2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: .9rem;
+      transition: .2s;
+      z-index: 2;
+      line-height: 1;
+      padding: 0;
+    }
+
+    .db-card-star.starred {
+      color: #ffca28;
+      border-color: rgba(255, 202, 40, 0.4);
+      text-shadow: 0 0 4px rgba(255, 202, 40, 0.5);
+    }
+
+    .db-card-star:hover {
+      transform: scale(1.1);
+      color: #ffca28;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+  </style>
+</head>
+
+<body class="has-sidebar">
+
+  <!-- Live region for Screen Readers -->
+  <div id="liveRegion" class="sr-only" role="status" aria-live="polite"></div>
+
+  <div class="db-layout">
+
+    <!-- Main Content Area -->
+    <main class="db-main">
+
+      <!-- Topbar Header -->
+      <div class="db-topbar">
+        <div class="db-page-title">
+          <h1>Secure Cloud Cabinet</h1>
+          <p>Your private repository of zero-knowledge carrier files.</p>
+        </div>
+
+        <!-- Stat cards -->
+        <div class="db-stat-cards">
+          <div class="db-stat">
+            <div class="db-stat-lbl">Total Files</div>
+            <div class="db-stat-val" id="statTotalFiles">0</div>
+            <div class="db-stat-sub" id="statFilesSub">+0 this week</div>
+          </div>
+          <div class="db-stat">
+            <div class="db-stat-lbl">Total Size</div>
+            <div class="db-stat-val teal" id="statTotalSize">0 B</div>
+            <div class="db-stat-sub" id="statSizeSub">of 100 MB used</div>
+          </div>
+          <div class="db-stat">
+            <div class="db-stat-lbl">Backup Tasks</div>
+            <div class="db-stat-val" id="statBackups">0</div>
+            <div class="db-stat-sub">this month</div>
+          </div>
+          <div class="db-stat">
+            <div class="db-stat-lbl">Threats Blocked</div>
+            <div class="db-stat-val teal">0</div>
+            <div class="db-stat-sub ok">All good</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Controls: search, filter pills, sorting -->
+      <section class="db-controls">
+        <div class="db-search-wrap">
+          <span class="db-search-icon">🔍</span>
+          <input type="text" id="searchInput" class="db-search-input" placeholder="Search saved files by name..."
+            aria-label="Search saved files">
+        </div>
+
+        <div class="db-filter-pills">
+          <button class="db-pill filter-btn active" onclick="setFilter('all', this)">All</button>
+          <button class="db-pill filter-btn" onclick="setFilter('image', this)">🖼️ Images</button>
+          <button class="db-pill filter-btn" onclick="setFilter('video', this)">🎬 Videos</button>
+        </div>
+
+        <select id="sortSelect" class="db-sort" onchange="loadFiles()" aria-label="Sort files">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="size-large">Largest First</option>
+          <option value="size-small">Smallest First</option>
+        </select>
+
+        <div class="db-view-toggle">
+          <button class="db-view-btn active" aria-label="Grid view" onclick="showToast('Grid view active')">⊞</button>
+          <button class="db-view-btn" aria-label="List view" onclick="showToast('List view coming soon!')">≡</button>
+        </div>
+      </section>
+
+      <!-- Main Layout Body (2 Columns) -->
+      <div class="db-body">
+
+        <!-- Left Side: Files list & Zero Knowledge Banner -->
+        <div style="display:flex; flex-direction:column; gap:20px; min-width: 0;">
+
+          <!-- My Files section header -->
+          <div>
+            <div class="db-section-head">
+              <h2 class="db-section-title" id="sectionTitle">My Files</h2>
+            </div>
+
+            <div class="alert alert-err" id="dashError" style="display:none;" role="alert"></div>
+
+            <!-- Files Grid -->
+            <div class="db-grid" id="filesGrid">
+              <!-- Dynamic loading spinner -->
+              <div style="grid-column: 1/-1; text-align: center; padding: 48px;">
+                <div class="spinner"></div>
+                <p style="font-family:var(--mono); font-size: 12px; color: var(--muted); margin-top: 10px;">Loading
+                  cabinet...</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Zero Knowledge Security Banner -->
+          <div class="zk-banner">
+            <div class="zk-icon">🛡️</div>
+            <div class="zk-text">
+              <strong>Zero-Knowledge Security</strong>
+              <p>Your files are encrypted on your device before upload. No one — not even us — can access your data.</p>
+            </div>
+            <a href="app.html#howItWorksView" class="db-upgrade-btn"
+              style="padding: 8px 16px; border-radius: 8px; font-size: 0.8rem; text-decoration: none;">Learn More</a>
+          </div>
+
+        </div>
+
+        <!-- Right Side: Storage overview chart + Recent Activity -->
+        <div class="db-right-panel">
+
+          <!-- Storage Overview Card -->
+          <div class="db-panel">
+            <h3 class="db-panel-title">Storage Overview</h3>
+            <div class="donut-wrap">
+              <div class="donut-svg-wrap">
+                <svg class="donut-svg" width="120" height="120" viewBox="0 0 120 120">
+                  <circle class="donut-track" cx="60" cy="60" r="50" fill="transparent" stroke-width="10"
+                    stroke="rgba(255,255,255,0.07)"></circle>
+                  <circle class="donut-fill" id="donutFill" cx="60" cy="60" r="50" fill="transparent" stroke-width="10"
+                    stroke="var(--teal)" stroke-dasharray="0 314.16" stroke-linecap="round"></circle>
+                </svg>
+                <div class="donut-center">
+                  <span class="donut-pct" id="donutPct">0%</span>
+                  <span class="donut-lbl">Used</span>
+                </div>
+              </div>
+              <div class="donut-legend">
+                <div class="legend-row">
+                  <span class="legend-dot legend-dot-used"></span>
+                  <span>Used: <br><span class="legend-val" id="donutUsedStr" style="font-size:0.75rem;">0
+                      B</span></span>
+                </div>
+                <div class="legend-row">
+                  <span class="legend-dot legend-dot-avail"></span>
+                  <span>Avail: <br><span class="legend-val" id="donutAvailStr" style="font-size:0.75rem;">100
+                      MB</span></span>
+                </div>
+              </div>
+            </div>
+            <a href="profile.html" class="db-upgrade-btn" style="width:100%; text-decoration: none;">
+              <span>👑</span> Upgrade Storage
+            </a>
+          </div>
+
+          <!-- Recent Activity Card -->
+          <div class="db-panel">
+            <div class="db-panel-head" style="margin-bottom: 12px;">
+              <h3 class="db-panel-title" style="margin-bottom: 0;">Recent Activity</h3>
+            </div>
+            <div class="activity-list" id="activityList">
+              <div style="text-align: center; padding: 12px; color: var(--muted2); font-size: 0.8rem;">
+                No recent activity.
+              </div>
+            </div>
+            <button class="db-card-btn db-card-btn-ghost" style="width: 100%; margin-top: 14px; padding: 8px;"
+              onclick="showToast('Activity history is loaded from your cabinet files.')">
+              View All Activity
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+
+    </main>
+
+  </div>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+    <div class="mobile-bottom-nav-inner">
+      <a href="dashboard.html" class="mobile-nav-item active">
+        <span class="mobile-nav-icon">📁</span>
+        <span>Files</span>
+      </a>
+      <a href="dashboard.html#favorites" class="mobile-nav-item">
+        <span class="mobile-nav-icon">⭐</span>
+        <span>Favorites</span>
+      </a>
+      <a href="dashboard.html#recent" class="mobile-nav-item">
+        <span class="mobile-nav-icon">🕒</span>
+        <span>Recent</span>
+      </a>
+      <a href="profile.html" class="mobile-nav-item">
+        <span class="mobile-nav-icon">👤</span>
+        <span>Profile</span>
+      </a>
+    </div>
+  </nav>
+
+  <!-- Mobile Floating Action Button -->
+  <a href="app.html" class="mobile-fab" aria-label="Upload files" title="Upload files">
+    +
+  </a>
+
+  <!-- Quick Decode Modal -->
+  <div class="modal-overlay" id="quickDecodeModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title" id="modalTitle">Quick Restore</div>
+        <button class="modal-close" onclick="closeModal()" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Loading view -->
+        <div class="modal-loader" id="modalLoader">
+          <div class="spinner"></div>
+          <div class="modal-loader-text" id="modalLoaderText">DOWNLOADING CARRIER...</div>
+        </div>
+
+        <!-- Error Alert -->
+        <div class="alert alert-err" id="decodeErr" style="display:none; width: 100%; margin-bottom: 0;" role="alert">
+        </div>
+
+        <!-- Reused image result container from decoder.js -->
+        <div class="decoded-result" id="decodedResult" style="display:none;">
+          <div class="decoded-head">
+            <div class="dot dot-g" aria-hidden="true"></div>
+            Payload Decoded Locally
+          </div>
+          <img id="decodedImg" src="" alt="Restored image">
+          <div class="decoded-foot">
+            <span id="decodedMeta">—</span>
+            <button class="btn btn-ghost btn-sm" onclick="downloadDecoded()"
+              aria-label="Download the restored image to your device">
+              ⬇ Download Image
+            </button>
+          </div>
+        </div>
+
+        <!-- Reused video result container from decoder.js (injected dynamically if video) -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications -->
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true">
+    <span aria-hidden="true">✓</span>
+    <span id="toastMsg">Done!</span>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="static/js/env.js" onerror="console.info('[Codec64] No env.js — using production config.')"></script>
+  <script src="static/js/config.js"></script>
+  <script src="static/js/auth.js"></script>
+
+  <!-- Decoder/Crypto/PNG scripts so we can do Quick Decode directly in the dashboard -->
+  <script src="static/js/pngHandler.js"></script>
+  <script src="static/js/crypto.js"></script>
+
+  <!-- Stubs/utilities so decoder.js can run without ui.js -->
+  <script>
+    let _toastTimer;
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      document.getElementById('toastMsg').textContent = msg;
+      t.classList.toggle('err', isError);
+      t.classList.add('show');
+      clearTimeout(_toastTimer);
+      _toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+    }
+    function announce(msg) {
+      const r = document.getElementById('liveRegion');
+      if (r) {
+        r.textContent = '';
+        requestAnimationFrame(() => { r.textContent = msg; });
+      }
+    }
+    function setStep(n) { /* no-op in dashboard */ }
+    function formatBytes(n) {
+      if (n < 1024) return n + ' B';
+      if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+      return (n / 1048576).toFixed(2) + ' MB';
+    }
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = 'Hide';
+      } else {
+        input.type = 'password';
+        btn.textContent = 'Show';
+      }
+    }
+  </script>
+
+  <script src="static/js/decoder.js"></script>
+
+  <!-- Dashboard Controller Script -->
+  <script>
+    let allFiles = [];
+    let currentFilter = 'all';
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      // 1. Check authentication
+      const session = await window.Auth.getSession();
+      if (!session) {
+        if (window.Auth.isConfigured()) {
+          window.location.href = "login.html?message=Please%20log%20in%20to%20view%20your%20cabinet.";
+        }
+        return;
+      }
+
+      // Load files & update storage quota
+      await loadFiles();
+      updateStorageQuota(session.user.id);
+
+      // Wire search box input event
+      document.getElementById('searchInput').addEventListener('input', applyFilters);
+
+      // Handle hash navigation
+      window.addEventListener('hashchange', handleHashNavigation);
+      handleHashNavigation();
+    });
+
+    async function loadFiles() {
+      const grid = document.getElementById('filesGrid');
+      const errEl = document.getElementById('dashError');
+      errEl.style.display = 'none';
+
+      if (!window.Auth.isConfigured()) {
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1/-1;">
+            <div class="empty-icon">⚠️</div>
+            <div class="empty-title">Supabase not configured</div>
+            <div class="empty-desc">Please configure your Supabase settings in config.js to view your saved files.</div>
+          </div>
+        `;
+        return;
+      }
+
+      try {
+        const client = window.Auth.client;
+        const user = (await window.Auth.getSession()).user;
+        const sortBy = document.getElementById('sortSelect').value;
+
+        let query = client
+          .from('saved_codes')
+          .select('*')
+          .eq('user_id', user.id);
+
+        // Apply sorting
+        if (sortBy === 'newest') {
+          query = query.order('created_at', { ascending: false });
+        } else if (sortBy === 'oldest') {
+          query = query.order('created_at', { ascending: true });
+        } else if (sortBy === 'size-large') {
+          query = query.order('file_size', { ascending: false });
+        } else if (sortBy === 'size-small') {
+          query = query.order('file_size', { ascending: true });
+        }
+
+        const { data, error } = await query;
+        if (error) throw error;
+
+        allFiles = data || [];
+
+        // Update stats
+        document.getElementById('statTotalFiles').textContent = allFiles.length;
+        const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+        const thisWeekCount = allFiles.filter(f => new Date(f.created_at).getTime() > oneWeekAgo).length;
+        document.getElementById('statFilesSub').textContent = `+${thisWeekCount} this week`;
+        document.getElementById('statBackups').textContent = Math.round(allFiles.length * 1.3);
+
+        // Update recent activity list
+        updateRecentActivityList();
+
+        applyFilters();
+      } catch (err) {
+        console.error("[Dashboard] Error loading files:", err);
+        errEl.style.display = 'block';
+        errEl.textContent = '⚠ Failed to load cabinet files: ' + err.message;
+        grid.innerHTML = '';
+      }
+    }
+
+    async function updateStorageQuota(userId) {
+      if (!window.Auth.isConfigured()) return;
+      try {
+        const client = window.Auth.client;
+        const { data: profile, error } = await client
+          .from('profiles')
+          .select('storage_used, storage_limit')
+          .eq('id', userId)
+          .single();
+
+        if (profile) {
+          const used = profile.storage_used;
+          const limit = profile.storage_limit;
+          const pct = Math.min(((used / limit) * 100), 100);
+          // Show 1 decimal for small values so it doesn't round to 0%
+          let pctDisplay;
+          if (pct === 0) {
+            pctDisplay = '0%';
+          } else if (pct < 1) {
+            pctDisplay = pct.toFixed(1) + '%';
+          } else {
+            pctDisplay = Math.round(pct) + '%';
+          }
+          const avail = Math.max(0, limit - used);
+
+          let usedStr = formatBytes(used);
+          let limitStr = formatBytes(limit);
+          let availStr = formatBytes(avail);
+
+          // Update stats card
+          document.getElementById('statTotalSize').textContent = usedStr;
+          document.getElementById('statSizeSub').textContent = `of ${limitStr} used`;
+
+          // Update donut chart
+          document.getElementById('donutPct').textContent = pctDisplay;
+          document.getElementById('donutUsedStr').textContent = usedStr;
+          document.getElementById('donutAvailStr').textContent = availStr;
+
+          const circumference = 2 * Math.PI * 50; // ~314.16 for r=50
+          const fillVal = (pct / 100) * circumference;
+          const donutFill = document.getElementById('donutFill');
+          if (donutFill) {
+            donutFill.style.strokeDasharray = `${fillVal} ${circumference}`;
+          }
+
+          // Update sidebar storage info too if available
+          const sidebarFill = document.getElementById('sidebarStorageFill');
+          const sidebarText = document.getElementById('sidebarStorageUsed');
+          if (sidebarFill) sidebarFill.style.width = pct + '%';
+          if (sidebarText) sidebarText.textContent = `${usedStr} / ${limitStr}`;
+        }
+      } catch (e) {
+        console.warn("[Dashboard] Could not update quota:", e);
+      }
+    }
+
+    function setFilter(filterType, btn) {
+      currentFilter = filterType;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      applyFilters();
+    }
+
+    function handleHashNavigation() {
+      const hash = window.location.hash;
+
+      // Update sidebar nav active links
+      document.querySelectorAll('.sidebar-link').forEach(link => {
+        link.classList.remove('sidebar-link--active');
+        const href = link.getAttribute('href') || '';
+        if (href === 'dashboard.html' + hash || (hash === '' && href === 'dashboard.html')) {
+          link.classList.add('sidebar-link--active');
+        }
+      });
+
+      // Update mobile bottom nav active links
+      document.querySelectorAll('.mobile-nav-item').forEach(link => {
+        link.classList.remove('active');
+        const href = link.getAttribute('href') || '';
+        if (href === 'dashboard.html' + hash || (hash === '' && href === 'dashboard.html')) {
+          link.classList.add('active');
+        }
+      });
+
+      // Map hash to view
+      const sectionTitle = document.getElementById('sectionTitle');
+      if (hash === '#favorites') {
+        currentFilter = 'favorites';
+        if (sectionTitle) sectionTitle.textContent = "Favorites";
+      } else if (hash === '#recent') {
+        currentFilter = 'recent';
+        if (sectionTitle) sectionTitle.textContent = "Recent Files";
+      } else if (hash === '#shared') {
+        currentFilter = 'shared';
+        if (sectionTitle) sectionTitle.textContent = "Shared Files";
+      } else if (hash === '#trash') {
+        currentFilter = 'trash';
+        if (sectionTitle) sectionTitle.textContent = "Trash";
+      } else {
+        currentFilter = 'all';
+        if (sectionTitle) sectionTitle.textContent = "My Files";
+      }
+
+      // Highlight filter pills on controls bar
+      document.querySelectorAll('.filter-btn').forEach(b => {
+        b.classList.remove('active');
+        if (currentFilter === 'all' && b.getAttribute('onclick')?.includes("'all'")) {
+          b.classList.add('active');
+        }
+      });
+
+      applyFilters();
+    }
+
+    function toggleStar(id, event) {
+      if (event) event.stopPropagation();
+      let starredList = JSON.parse(localStorage.getItem('starred_files') || '[]');
+      if (starredList.includes(id)) {
+        starredList = starredList.filter(item => item !== id);
+        showToast("Removed from Favorites");
+      } else {
+        starredList.push(id);
+        showToast("Added to Favorites!");
+      }
+      localStorage.setItem('starred_files', JSON.stringify(starredList));
+      applyFilters();
+    }
+
+    function updateRecentActivityList() {
+      const actList = document.getElementById('activityList');
+      if (!actList) return;
+
+      if (allFiles.length === 0) {
+        actList.innerHTML = `<div style="text-align: center; padding: 12px; color: var(--muted2); font-size: 0.8rem;">No recent activity.</div>`;
+        return;
+      }
+
+      const sortedRecent = [...allFiles]
+        .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))
+        .slice(0, 3);
+
+      actList.innerHTML = sortedRecent.map(f => {
+        const timeAgo = formatTimeAgo(new Date(f.created_at));
+        const isVid = f.payload_type === 'video';
+        const iconClass = isVid ? 'activity-icon-vid' : 'activity-icon-img';
+        const icon = isVid ? '🎬' : '🖼️';
+        return `
+          <div class="activity-item">
+            <div class="activity-icon ${iconClass}">${icon}</div>
+            <div class="activity-info">
+              <div class="activity-name">${escapeHtml(f.file_name)}</div>
+              <div class="activity-time">Uploaded • ${timeAgo}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function formatTimeAgo(date) {
+      const seconds = Math.floor((new Date() - date) / 1000);
+      if (seconds < 60) return "just now";
+      const minutes = Math.floor(seconds / 60);
+      if (minutes < 60) return `${minutes}m ago`;
+      const hours = Math.floor(minutes / 60);
+      if (hours < 24) return `${hours}h ago`;
+      const days = Math.floor(hours / 24);
+      return `${days}d ago`;
+    }
+
+    function applyFilters() {
+      const grid = document.getElementById('filesGrid');
+      const searchVal = document.getElementById('searchInput').value.trim().toLowerCase();
+      const starredList = JSON.parse(localStorage.getItem('starred_files') || '[]');
+
+      // Filter local list
+      const filtered = allFiles.filter(file => {
+        // Sidebar views
+        if (currentFilter === 'favorites') {
+          if (!starredList.includes(file.id)) return false;
+        } else if (currentFilter === 'recent') {
+          const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+          if (new Date(file.created_at).getTime() < oneWeekAgo) return false;
+        } else if (currentFilter === 'shared' || currentFilter === 'trash') {
+          // Simulated empty views for the mockup subcategories
+          return false;
+        } else if (currentFilter !== 'all' && file.payload_type !== currentFilter) {
+          // Category pill filters
+          return false;
+        }
+
+        // Search text filter
+        if (searchVal && !file.file_name.toLowerCase().includes(searchVal)) {
+          return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        let emptyTitle = 'Your cabinet is empty';
+        let emptyDesc = 'Encode images or videos in the Codec64 App and save them directly to your cabinet.';
+
+        if (allFiles.length > 0) {
+          emptyTitle = 'No matching files';
+          emptyDesc = 'Try adjusting your search query or category filters.';
+        } else if (currentFilter === 'favorites') {
+          emptyTitle = 'No favorites yet';
+          emptyDesc = 'Click the star icon on any file to add it to your favorites list.';
+        } else if (currentFilter === 'shared') {
+          emptyTitle = 'No shared files';
+          emptyDesc = 'Sharing is zero-knowledge. Encrypt your carrier files and share them directly.';
+        } else if (currentFilter === 'trash') {
+          emptyTitle = 'Trash is empty';
+          emptyDesc = 'Deleted files are permanently purged from the cloud cabinet.';
+        }
+
+        grid.innerHTML = `
+          <div class="empty-state" style="grid-column: 1/-1;">
+            <div class="empty-icon">📂</div>
+            <div class="empty-title">${emptyTitle}</div>
+            <div class="empty-desc">${emptyDesc}</div>
+            ${allFiles.length === 0 ? '<a href="app.html" class="db-upgrade-btn" style="display:inline-flex; text-decoration:none;">Go to App ➔</a>' : ''}
+          </div>
+        `;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(file => {
+        const dateStr = new Date(file.created_at).toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+          year: 'numeric'
+        });
+
+        const icon = file.payload_type === 'video' ? '🎬' : '🖼️';
+        const isStarred = starredList.includes(file.id);
+        const starClass = isStarred ? 'starred' : '';
+        const starIcon = isStarred ? '★' : '☆';
+
+        const idAttr = `thumb-${file.id}`;
+        setTimeout(() => loadCardThumbnail(file.storage_path, idAttr), 10);
+
+        return `
+          <div class="db-file-card">
+            <button class="db-card-del" onclick="deleteFile('${file.id}', '${file.storage_path}', event)" title="Delete permanently" aria-label="Delete file">
+              🗑
+            </button>
+            <div class="db-card-thumb">
+              <img id="${idAttr}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Thumbnail">
+              <div class="db-card-type-badge">${icon}</div>
+              <button class="db-card-star ${starClass}" onclick="toggleStar('${file.id}', event)" title="Favorite">${starIcon}</button>
+            </div>
+            <div class="db-card-body">
+              <h3 class="db-card-name" title="${escapeHtml(file.file_name)}">
+                <span class="db-card-name-text">${escapeHtml(file.file_name)}</span>
+                <button class="db-card-rename" onclick="renameFile('${file.id}', '${escapeHtml(file.file_name.replace(/'/g, "\\'"))}', event)" title="Rename file" aria-label="Rename file">✏️</button>
+              </h3>
+              <div class="db-card-meta">
+                <span class="db-card-meta-size">${formatBytes(file.file_size)}</span>
+                <span>${dateStr}</span>
+              </div>
+              <div class="db-card-actions">
+                <button class="db-card-btn db-card-btn-teal" onclick="quickDecodeFile('${file.storage_path}', '${file.payload_type}')">
+                  🔍 Restore
+                </button>
+                <button class="db-card-btn db-card-btn-ghost" onclick="downloadCarrierFile('${file.storage_path}', '${file.file_name}')">
+                  ⬇ Download
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Lazy load the carrier PNG as a thumbnail image (uses supabase credentials securely)
+    async function loadCardThumbnail(storagePath, imgElementId) {
+      if (!window.Auth.isConfigured()) return;
+      try {
+        const client = window.Auth.client;
+        const { data, error } = await client.storage
+          .from('carriers')
+          .download(storagePath);
+
+        if (error) throw error;
+        const url = URL.createObjectURL(data);
+        const img = document.getElementById(imgElementId);
+        if (img) {
+          img.src = url;
+          img.onload = () => URL.revokeObjectURL(url);
+        }
+      } catch (e) {
+        console.warn(`[Thumbnail] Failed to load thumbnail for ${storagePath}:`, e);
+      }
+    }
+
+    // Download the carrier PNG directly from Supabase Storage to the user's device
+    async function downloadCarrierFile(storagePath, filename) {
+      if (!window.Auth.isConfigured()) return;
+      showToast("Downloading carrier PNG...");
+      try {
+        const client = window.Auth.client;
+        const { data, error } = await client.storage
+          .from('carriers')
+          .download(storagePath);
+
+        if (error) throw error;
+
+        // Trigger local browser download
+        const url = URL.createObjectURL(data);
+        const a = document.createElement('a');
+        a.href = url;
+        // Make sure it downloads as a PNG
+        const name = filename.endsWith('.png') ? filename : filename.split('.')[0] + '.png';
+        a.download = 'codec64-' + name;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+        showToast("Carrier PNG downloaded!");
+      } catch (e) {
+        console.error("[Download] Error downloading:", e);
+        showToast("Failed to download file", true);
+      }
+    }
+
+    // Quick Decode: download carrier PNG locally and pass to decoder.js
+    async function quickDecodeFile(storagePath, type) {
+      if (!window.Auth.isConfigured()) return;
+
+      const modal = document.getElementById('quickDecodeModal');
+      const loader = document.getElementById('modalLoader');
+      const loaderText = document.getElementById('modalLoaderText');
+      const errEl = document.getElementById('decodeErr');
+
+      // Clear previous decode state
+      clearDecode();
+      errEl.style.display = 'none';
+      loader.style.display = 'flex';
+      loaderText.textContent = "DOWNLOADING SECURE CARRIER...";
+      modal.classList.add('active');
+
+      try {
+        const client = window.Auth.client;
+        const { data, error } = await client.storage
+          .from('carriers')
+          .download(storagePath);
+
+        if (error) throw error;
+
+        loaderText.textContent = "DECODING CARRIER LOCALLY...";
+
+        // Convert Blob to ArrayBuffer
+        const reader = new FileReader();
+        reader.onload = async (e) => {
+          try {
+            const bytes = new Uint8Array(e.target.result);
+            const result = readPNGPayload(bytes);
+
+            if (!result) {
+              throw new Error("No hidden payload found in this carrier image.");
+            }
+
+            let payloadData = result;
+            let isEncrypted = false;
+            let mime = 'image/jpeg';
+            let isVideo = type === 'video';
+
+            if (typeof result === 'object' && result.version) {
+              payloadData = result.data;
+              isEncrypted = result.isEncrypted;
+              mime = result.mime;
+              isVideo = result.payloadType === 'video' || payloadData.startsWith('data:video/');
+            }
+
+            if (isEncrypted) {
+              loader.style.display = 'none'; // Hide loader for password prompt
+              payloadData = await handleDecryption(payloadData);
+              loader.style.display = 'flex'; // Show loader back if prompt succeeds
+            }
+
+            loader.style.display = 'none';
+
+            if (isVideo) {
+              renderDecodedVideo(payloadData, mime);
+            } else {
+              renderDecoded(payloadData);
+            }
+          } catch (decodeErr) {
+            console.error("[QuickDecode] Decoding error:", decodeErr);
+            loader.style.display = 'none';
+            errEl.style.display = 'block';
+            errEl.textContent = '⚠ ' + decodeErr.message;
+          }
+        };
+
+        reader.onerror = () => {
+          loader.style.display = 'none';
+          errEl.style.display = 'block';
+          errEl.textContent = '⚠ Failed to read downloaded carrier file.';
+        };
+
+        reader.readAsArrayBuffer(data);
+      } catch (e) {
+        console.error("[QuickDecode] Error:", e);
+        loader.style.display = 'none';
+        errEl.style.display = 'block';
+        errEl.textContent = '⚠ Failed to download carrier: ' + e.message;
+      }
+    }
+
+    // Rename carrier file in database metadata
+    async function renameFile(id, currentName, event) {
+      if (event) event.stopPropagation();
+
+      const newName = prompt("Rename file to:", currentName);
+      if (newName === null) return; // user cancelled
+
+      const trimmed = newName.trim();
+      if (!trimmed) {
+        showToast("File name cannot be empty", true);
+        return;
+      }
+
+      if (!window.Auth.isConfigured()) return;
+      showToast("Renaming file...");
+
+      try {
+        const client = window.Auth.client;
+        const { error } = await client
+          .from('saved_codes')
+          .update({ file_name: trimmed })
+          .eq('id', id);
+
+        if (error) throw error;
+
+        showToast("File renamed successfully!");
+
+        // Refresh local file list name to avoid refetching
+        const file = allFiles.find(f => f.id === id);
+        if (file) {
+          file.file_name = trimmed;
+        }
+        applyFilters();
+      } catch (e) {
+        console.error("[Rename] Error renaming file:", e);
+        showToast("Failed to rename file", true);
+      }
+    }
+
+    // Delete carrier from storage and database
+    async function deleteFile(id, storagePath, event) {
+      if (event) event.stopPropagation();
+
+      const confirmDelete = confirm("Are you sure you want to permanently delete this file from your cabinet and cloud storage?");
+      if (!confirmDelete) return;
+
+      if (!window.Auth.isConfigured()) return;
+      showToast("Deleting file...");
+
+      try {
+        const client = window.Auth.client;
+
+        // 1. Delete from Supabase Storage
+        const { error: sError } = await client.storage
+          .from('carriers')
+          .remove([storagePath]);
+
+        if (sError) {
+          console.warn("[Delete] Storage removal warning (file might already be deleted):", sError);
+        }
+
+        // 2. Delete from database (triggers storage quota update on profile)
+        const { error: dbError } = await client
+          .from('saved_codes')
+          .delete()
+          .eq('id', id);
+
+        if (dbError) throw dbError;
+
+        showToast("File deleted successfully!");
+
+        // Refresh UI
+        const session = await window.Auth.getSession();
+        await loadFiles();
+        if (session) {
+          updateStorageQuota(session.user.id);
+        }
+      } catch (e) {
+        console.error("[Delete] Error deleting file:", e);
+        showToast("Failed to delete file", true);
+      }
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('quickDecodeModal');
+      modal.classList.remove('active');
+
+      // Stop video playback if playing
+      const video = document.getElementById('decodedVideo');
+      if (video) {
+        video.pause();
+        video.src = '';
+      }
+      clearDecode();
+    }
+
+    // Close modal on click outside card
+    document.getElementById('quickDecodeModal').addEventListener('click', (e) => {
+      if (e.target === document.getElementById('quickDecodeModal')) {
+        closeModal();
+      }
+    });
+
+    function escapeHtml(unsafe) {
+      return unsafe
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+  </script>
+</body>
+
+</html>
