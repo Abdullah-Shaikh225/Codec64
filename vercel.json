@@ -1,4 +1,6 @@
 {
+    "cleanUrls": false,
+    "trailingSlash": false,
     "functions": {
       "api/convert-heic.js": {
         "memory": 512,

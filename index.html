@@ -377,6 +377,19 @@
     <span aria-hidden="true">💬</span> <span class="help-btn-text">Help & Support</span>
   </a>
 
+  <!-- Floating Auth Buttons -->
+  <div class="auth-floating-btns" id="authFloatingBar" style="position: absolute; top: 24px; left: 24px; z-index: 100; display: flex; gap: 12px;">
+    <a href="login.html" class="help-btn" id="navLoginBtn" style="position: relative; top: auto; right: auto; left: auto; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);">
+      <span aria-hidden="true">🔑</span> <span class="help-btn-text">Login</span>
+    </a>
+    <a href="signup.html" class="help-btn" id="navSignupBtn" style="position: relative; top: auto; right: auto; left: auto; background: linear-gradient(135deg, var(--accent), var(--teal)); border: none; color: #0b0c10;">
+      <span aria-hidden="true">👤</span> <span class="help-btn-text">Sign Up</span>
+    </a>
+    <a href="dashboard.html" class="help-btn" id="navCabinetBtn" style="position: relative; top: auto; right: auto; left: auto; display: none; background: rgba(106, 255, 219, 0.1); border: 1px solid rgba(106, 255, 219, 0.3); color: var(--teal);">
+      <span aria-hidden="true">📊</span> <span class="help-btn-text">My Cabinet</span>
+    </a>
+  </div>
+
   <div class="orb orb-a" aria-hidden="true"></div>
   <div class="orb orb-b" aria-hidden="true"></div>
   <div class="orb orb-c" aria-hidden="true"></div>
@@ -456,6 +469,26 @@
   <script src="static/js/env.js" onerror="console.info('[Codec64] No env.js — using production config.')"></script>
   <script src="static/js/config.js"></script>
   <script src="static/js/auth.js"></script>
+
+  <script>
+    // Toggle auth buttons based on session state
+    document.addEventListener("DOMContentLoaded", async () => {
+      try {
+        await window.supabaseConfigPromise;
+        const session = await window.Auth.requireAuth();
+        const loginBtn = document.getElementById("navLoginBtn");
+        const signupBtn = document.getElementById("navSignupBtn");
+        const cabinetBtn = document.getElementById("navCabinetBtn");
+        if (session) {
+          if (loginBtn) loginBtn.style.display = "none";
+          if (signupBtn) signupBtn.style.display = "none";
+          if (cabinetBtn) cabinetBtn.style.display = "inline-flex";
+        }
+      } catch (e) {
+        console.warn("[Codec64] Could not check session for nav buttons:", e);
+      }
+    });
+  </script>
 </body>
 
 </html>

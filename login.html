@@ -267,7 +267,11 @@
             }, 1000);
           }
         } catch (err) {
-          showAlert(err.message || "An unexpected error occurred. Please try again.");
+          let msg = err.message || "An unexpected error occurred. Please try again.";
+          if (msg.toLowerCase().includes("failed to fetch")) {
+            msg = "Connection error: Could not reach the authentication server. Please check your internet connection or try again later.";
+          }
+          showAlert(msg);
           submitBtn.disabled = false;
           submitBtn.style.opacity = "1";
           submitBtn.textContent = originalText;

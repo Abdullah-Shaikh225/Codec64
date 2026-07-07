@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure Cloud Cabinet — Codec64</title>
+<meta name="description" content="Manage your saved Codec64 carrier files. View, download, delete, or decode your private images and videos directly in your secure dashboard.">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="static/css/dashboard-new.css">
+</head>
+<body class="dashboard-page">
+
+<div class="mobile-topbar">
+  <button class="hamburger-btn" onclick="openSidebar()" aria-label="Open menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <div class="brand">
+    <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="16" r="1.6"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+    <div class="brand-text"><span class="name">Codec64</span></div>
+  </div>
+</div>
+
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+
+<aside class="sidebar" id="sidebar">
+  <div class="brand">
+    <div class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="16" r="1.6"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></div>
+    <div class="brand-text"><span class="name">Codec64</span><span class="sub">Secure Cabinet</span></div>
+    <button class="hamburger-btn sidebar-close" onclick="closeSidebar()" aria-label="Close menu" style="margin-left:auto;">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+  </div>
+
+  <div class="nav-group-label">Workspace</div>
+  <nav class="nav">
+    <a href="dashboard.html" class="nav-item active" id="navDashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+      Dashboard
+    </a>
+    <a href="dashboard.html" class="nav-item" id="navCabinet">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z"/></svg>
+      My Cabinet
+      <span class="count" id="navFileCount">0</span>
+    </a>
+    <a href="dashboard.html#favorites" class="nav-item" id="navFavorites">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+      Favorites
+    </a>
+    <a href="dashboard.html#recent" class="nav-item" id="navRecent">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3.5 2"/></svg>
+      Recent
+    </a>
+    <a href="profile.html" class="nav-item" id="navSettings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+      Settings
+    </a>
+  </nav>
+
+  <div class="sidebar-spacer"></div>
+
+  <div class="plan-card">
+    <div class="plan-row"><span class="plan-name">Free Plan</span><span class="plan-tag">100 MB</span></div>
+    <div class="plan-bar"><div class="plan-bar-fill" id="sidebarBarFill"></div></div>
+    <div class="plan-usage" id="sidebarUsage">0 B of 100 MB used</div>
+    <button class="upgrade-btn" onclick="window.location.href='profile.html'">Upgrade Storage</button>
+  </div>
+</aside>
+
+<main class="main">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Secure Cloud Cabinet</div>
+      <div class="page-sub">Your private repository of zero-knowledge carrier files.</div>
+    </div>
+    <div class="stat-strip">
+      <div class="stat-card">
+        <div class="stat-eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6"/></svg>Total Files</div>
+        <div class="stat-value" id="statTotalFiles">0</div>
+        <div class="stat-caption" id="statFilesSub">+0 this week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/></svg>Total Size</div>
+        <div class="stat-value" id="statTotalSize">0 B</div>
+        <div class="stat-caption" id="statSizeSub">of 100 MB used</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Backup Tasks</div>
+        <div class="stat-value" id="statBackups">0</div>
+        <div class="stat-caption">this month</div>
+      </div>
+      <div class="stat-card safe">
+        <div class="stat-eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg>Threats Blocked</div>
+        <div class="stat-value">All good</div>
+        <div class="stat-caption">No issues found</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="search-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input type="text" id="searchInput" placeholder="Search saved files by name…" aria-label="Search saved files">
+    </div>
+    <div class="chip-group">
+      <div class="chip active" onclick="setFilter('all',this)">All</div>
+      <div class="chip" onclick="setFilter('image',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+        Images
+      </div>
+      <div class="chip" onclick="setFilter('video',this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 8-6 4 6 4V8Z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
+        Videos
+      </div>
+    </div>
+    <select id="sortSelect" class="sort-select" onchange="loadFiles()" aria-label="Sort files">
+      <option value="newest">Newest First</option>
+      <option value="oldest">Oldest First</option>
+      <option value="size-large">Largest File</option>
+      <option value="size-small">Smallest File</option>
+    </select>
+    <div class="view-toggle">
+      <button class="active" aria-label="Grid view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></button>
+      <button aria-label="List view"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg></button>
+    </div>
+  </div>
+
+  <div class="content-grid">
+    <div>
+      <div class="panel">
+        <div class="panel-header">
+          <span class="panel-title" id="sectionTitle">My Files</span>
+          <span class="panel-count" id="panelCount">0 items</span>
+        </div>
+        <div class="alert-err" id="dashError" style="display:none;margin:16px 18px 0" role="alert"></div>
+        <div class="file-grid" id="filesGrid">
+          <div style="grid-column:1/-1;text-align:center;padding:48px">
+            <div class="spinner"></div>
+            <p style="font-family:var(--font-mono);font-size:11px;color:var(--text-faint);margin-top:10px">Loading cabinet…</p>
+          </div>
+        </div>
+      </div>
+      <div class="panel security-banner">
+        <div class="security-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/></svg></div>
+        <div class="security-text">
+          <div class="t">Zero-Knowledge Security</div>
+          <div class="d">Your files are encrypted on your device before upload. No one — not even us — can access your data.</div>
+        </div>
+        <a href="app.html#howItWorksView" class="ghost-btn">Learn More</a>
+      </div>
+    </div>
+
+    <div class="side-col">
+      <div class="panel dial-wrap">
+        <div class="panel-title" style="text-align:left;margin-bottom:4px">Storage Overview</div>
+        <svg class="dial-svg" viewBox="0 0 160 160">
+          <g id="tickGroup" stroke="var(--tick)" stroke-width="2"></g>
+          <circle cx="80" cy="80" r="58" fill="none" stroke="var(--elevated)" stroke-width="10"/>
+          <circle id="dialProgress" cx="80" cy="80" r="58" fill="none" stroke="var(--accent)" stroke-width="10" stroke-linecap="round" stroke-dasharray="364.4" stroke-dashoffset="364.4" transform="rotate(-90 80 80)" style="transition:stroke-dashoffset .6s ease"/>
+          <text x="80" y="76" text-anchor="middle" class="dial-center" font-size="22" font-weight="600" fill="var(--text)" id="dialPct">0%</text>
+          <text x="80" y="92" text-anchor="middle" class="dial-center" font-size="8.5" letter-spacing="1" fill="var(--text-faint)">USED</text>
+        </svg>
+        <div class="dial-legend">
+          <div class="dial-legend-item">
+            <div class="dial-legend-label"><span class="dot" style="background:var(--accent)"></span>Used</div>
+            <div class="dial-legend-value" id="legendUsed">0 B</div>
+          </div>
+          <div class="dial-legend-item">
+            <div class="dial-legend-label"><span class="dot" style="background:var(--border)"></span>Available</div>
+            <div class="dial-legend-value" id="legendAvail">100 MB</div>
+          </div>
+        </div>
+      </div>
+      <div class="panel upgrade-card">
+        <div class="t">Need more room in the vault?</div>
+        <div class="d">Upgrade to Pro for 10 GB of encrypted storage and unlimited backup tasks.</div>
+        <button class="upgrade-btn" onclick="window.location.href='profile.html'">Upgrade Storage</button>
+      </div>
+      <div class="panel">
+        <div class="panel-header"><span class="panel-title">Recent Activity</span></div>
+        <div class="activity-list" id="activityList">
+          <div class="activity-empty" id="activityEmpty">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3.5 2"/></svg>
+            <div class="t">No recent activity</div>
+            <div class="d">Actions on your files will appear here.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Quick Decode Modal -->
+<div class="modal-overlay" id="quickDecodeModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Quick Restore</div>
+      <button class="modal-close" onclick="closeModal()" aria-label="Close modal">&times;</button>
+    </div>
+    <div class="modal-body">
+      <div class="modal-loader" id="modalLoader"><div class="spinner"></div><div class="modal-loader-text" id="modalLoaderText">DOWNLOADING CARRIER...</div></div>
+      <div class="alert-err" id="decodeErr" style="display:none;width:100%;margin-bottom:0" role="alert"></div>
+      <div class="decoded-result" id="decodedResult" style="display:none">
+        <div class="decoded-head"><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--safe);margin-right:6px"></span>Payload Decoded Locally</div>
+        <img id="decodedImg" src="" alt="Restored image">
+        <div class="decoded-foot">
+          <span id="decodedMeta">—</span>
+          <button onclick="downloadDecoded()" aria-label="Download restored image">⬇ Download</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="liveRegion" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)" role="status" aria-live="polite"></div>
+<div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"><span aria-hidden="true">✓</span><span id="toastMsg">Done!</span></div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="static/js/env.js" onerror="console.info('[Codec64] No env.js')"></script>
+<script src="static/js/config.js"></script>
+<script src="static/js/auth.js"></script>
+<script src="static/js/pngHandler.js"></script>
+<script src="static/js/crypto.js"></script>
+<script>
+let _toastTimer;
+function showToast(msg,isError=false){const t=document.getElementById('toast');if(!t)return;document.getElementById('toastMsg').textContent=msg;t.classList.toggle('err',isError);t.classList.add('show');clearTimeout(_toastTimer);_toastTimer=setTimeout(()=>t.classList.remove('show'),3000)}
+function announce(msg){const r=document.getElementById('liveRegion');if(r){r.textContent='';requestAnimationFrame(()=>{r.textContent=msg})}}
+function setStep(){}
+function formatBytes(n){if(n<1024)return n+' B';if(n<1048576)return(n/1024).toFixed(1)+' KB';return(n/1048576).toFixed(2)+' MB'}
+function togglePasswordVisibility(id,btn){const i=document.getElementById(id);if(!i)return;if(i.type==='password'){i.type='text';btn.textContent='Hide'}else{i.type='password';btn.textContent='Show'}}
+function openSidebar(){document.getElementById('sidebar').classList.add('open');document.getElementById('sidebarBackdrop').classList.add('show')}
+function closeSidebar(){document.getElementById('sidebar').classList.remove('open');document.getElementById('sidebarBackdrop').classList.remove('show')}
+document.querySelectorAll('.view-toggle button').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('.view-toggle button').forEach(b=>b.classList.remove('active'));btn.classList.add('active')})});
+// Build tick marks
+(function(){const g=document.getElementById('tickGroup');if(!g)return;const cx=80,cy=80,rO=70,rI=65;for(let i=0;i<40;i++){const a=(i/40)*2*Math.PI;const l=document.createElementNS('http://www.w3.org/2000/svg','line');l.setAttribute('x1',cx+rI*Math.cos(a));l.setAttribute('y1',cy+rI*Math.sin(a));l.setAttribute('x2',cx+rO*Math.cos(a));l.setAttribute('y2',cy+rO*Math.sin(a));g.appendChild(l)}})();
+</script>
+<script src="static/js/decoder.js"></script>
+<script src="static/js/dashboard-controller.js"></script>
+</body>
+</html>

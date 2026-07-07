@@ -199,6 +199,17 @@ function readFileAsArrayBuffer(file) {
  * @returns {Promise<Blob>} the carrier PNG as a Blob
  */
 async function encodeVideo(file, password, onProgress) {
+  const session = await window.Auth.requireAuth();
+  if (!session) {
+    if (typeof showToast === 'function') {
+      showToast('You must log in or sign up to encode videos.', true);
+    }
+    setTimeout(() => {
+      window.location.href = "login.html?message=Please%20log%20in%20to%20encode%20videos.";
+    }, 1500);
+    throw new Error('Authentication required.');
+  }
+
   const progress = onProgress || (() => {});
 
   // Validate

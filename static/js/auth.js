@@ -1,10 +1,28 @@
 /**
  * auth.js
  * Codec64 SaaS Authentication & Session Management
+ *
+ * IMPORTANT: This module waits for `window.supabaseConfigPromise` (from config.js)
+ * before performing ANY auth checks or redirects. This eliminates the race condition
+ * where unauthenticated users could bypass the login gate because `isConfigured()`
+ * returned false while the async config fetch was still in flight.
  */
 
 (function () {
     let supabase = null;
+
+    function clearSupabaseSession() {
+        try {
+            for (let i = localStorage.length - 1; i >= 0; i--) {
+                const key = localStorage.key(i);
+                if (key && key.startsWith('sb-')) {
+                    localStorage.removeItem(key);
+                }
+            }
+        } catch (e) {
+            console.error('[Codec64 Auth] Error clearing Supabase session:', e);
+        }
+    }
 
     // 1. Initialize Supabase client from loaded config
     function initSupabase() {
@@ -19,12 +37,45 @@
         }
         try {
             const { createClient } = window.supabase;
-            supabase = createClient(cfg.url, cfg.anonKey);
+            supabase = createClient(cfg.url, cfg.anonKey, {
+                auth: {
+                    autoRefreshToken: true,
+                    persistSession: true,
+                    detectSessionInUrl: true,
+                },
+                global: {
+                    fetch: (url, options = {}) => {
+                        // Add a 5-second timeout to all Supabase fetches
+                        const controller = new AbortController();
+                        const timeoutId = setTimeout(() => controller.abort(), 5000);
+                        return fetch(url, { ...options, signal: controller.signal })
+                            .catch(err => {
+                                if (url.includes('/auth/v1/token')) {
+                                    console.warn('[Codec64 Auth] Token refresh failed network request. Clearing session to stop loop.');
+                                    clearSupabaseSession();
+                                }
+                                throw err;
+                            })
+                            .finally(() => clearTimeout(timeoutId));
+                    }
+                }
+            });
             return supabase;
         } catch (e) {
             console.error('[Codec64 Auth] Failed to initialize Supabase client:', e);
             return null;
         }
+    }
+
+    // Helper to get normalized page filename supporting clean URLs
+    function getPageName() {
+        const pathname = window.location.pathname.toLowerCase();
+        let name = pathname.substring(pathname.lastIndexOf('/') + 1);
+        if (!name) return 'index.html';
+        if (!name.includes('.')) {
+            name += '.html';
+        }
+        return name;
     }
 
     // 2. Auth Helper Methods
@@ -41,11 +92,22 @@
             return this.client !== null;
         },
 
-        // Get current user session
+        // Timeout helper — resolves to null if the promise takes too long
+        _withTimeout(promise, ms = 3000) {
+            return Promise.race([
+                promise,
+                new Promise(resolve => setTimeout(() => resolve(null), ms))
+            ]);
+        },
+
+        // Get current user session (with timeout protection)
         async getSession() {
+            await window.supabaseConfigPromise;
             if (!this.isConfigured()) return null;
             try {
-                const { data: { session }, error } = await supabase.auth.getSession();
+                const result = await this._withTimeout(supabase.auth.getSession());
+                if (!result) return null; // timed out
+                const { data: { session }, error } = result;
                 if (error) throw error;
                 return session;
             } catch (err) {
@@ -54,8 +116,22 @@
             }
         },
 
+        // Fast auth check — skips config await if Supabase is already initialized
+        async requireAuth() {
+            if (supabase) {
+                try {
+                    const result = await this._withTimeout(supabase.auth.getSession());
+                    if (!result) return null; // timed out
+                    return result.data?.session || null;
+                } catch (e) {
+                    return null;
+                }
+            }
+            return this.getSession();
+        },
+
         // Sign Up with Email & Password
-        async signUp(email, password, displayName) {
+        async signUp(email, password, displayName, phone) {
             if (!this.isConfigured()) {
                 throw new Error("Supabase is not configured yet. Please set your credentials in config.js");
             }
@@ -72,7 +148,8 @@
                 options: {
                     data: {
                         display_name: displayName,
-                        avatar_url: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(displayName)}`
+                        avatar_url: `https://api.dicebear.com/7.x/bottts/svg?seed=${encodeURIComponent(displayName)}`,
+                        phone: phone || ''
                     }
                 }
             });
@@ -173,6 +250,41 @@
             return data;
         },
 
+        // Update user display name, avatar URL, alternative email
+        async updateProfile(displayName, avatarUrl, alternativeEmail) {
+            if (!this.isConfigured()) {
+                throw new Error("Supabase is not configured yet. Please set your credentials in config.js");
+            }
+
+            const updates = {
+                data: {
+                    display_name: displayName,
+                    avatar_url: avatarUrl,
+                    alternative_email: alternativeEmail
+                }
+            };
+            
+            const { data, error } = await supabase.auth.updateUser(updates);
+            if (error) throw error;
+
+            const user = data.user;
+            if (user) {
+                const { error: dbError } = await supabase
+                    .from('profiles')
+                    .update({
+                        display_name: displayName,
+                        avatar_url: avatarUrl,
+                        updated_at: new Date().toISOString()
+                    })
+                    .eq('id', user.id);
+                if (dbError) {
+                    console.warn('[Auth] Profiles table update failed:', dbError);
+                }
+            }
+
+            return data;
+        },
+
         // Password Strength Checker
         checkPasswordStrength(password) {
             let score = 0;
@@ -223,8 +335,7 @@
             const avatarSeed = encodeURIComponent(displayName);
             const avatarUrl = user.user_metadata?.avatar_url || `https://api.dicebear.com/7.x/bottts/svg?seed=${avatarSeed}`;
             const initial = displayName.charAt(0).toUpperCase();
-            const pathname = window.location.pathname;
-            const filename = pathname.substring(pathname.lastIndexOf('/') + 1) || 'index.html';
+            const filename = getPageName();
 
             // Helper to mark active link
             const isActive = (page) => filename === page ? 'sidebar-link--active' : '';
@@ -402,15 +513,21 @@
         },
 
         // Update nav authentication states dynamically
+        // NOTE: This now ALWAYS waits for config to resolve first,
+        //       eliminating the race condition that allowed unauthenticated bypass.
         async updateNavAuth() {
+            // Wait for config to be fully resolved (env.js, fetch, or fallback)
+            await window.supabaseConfigPromise;
+
+            // Now init Supabase client with the resolved config
+            initSupabase();
+
             const session = await this.getSession();
             
             // Inject navbar if not already there
             this.injectNavbar(session);
 
-            // Handle page-specific routing rules
-            const pathname = window.location.pathname;
-            const filename = pathname.substring(pathname.lastIndexOf('/') + 1);
+            const filename = getPageName();
 
             // Redirection Rules
             if (session) {
@@ -419,13 +536,22 @@
                     window.location.href = 'dashboard.html';
                 }
             } else {
-                // If user is not logged in and dashboard.html, profile.html, or app.html (except guide) is loaded, redirect to login
-                const isViewingGuide = filename === 'app.html' && window.location.hash === '#howItWorksView';
-                if ((filename === 'dashboard.html' || filename === 'profile.html' || filename === 'app.html') && !isViewingGuide) {
-                    if (this.isConfigured()) {
-                        window.location.href = 'login.html?message=Please%20log%20in%20to%20start%20encoding%20or%20decoding%20media.';
-                    } else {
-                        console.warn("[Codec64 Auth] Bypassing auth redirection because Supabase is not configured.");
+                // If user is not logged in, ALWAYS redirect protected pages to login.
+                if (filename === 'dashboard.html' || filename === 'profile.html') {
+                    window.location.href = 'login.html?message=Please%20log%20in%20to%20view%20your%20cabinet.';
+                } else if (filename === 'app.html') {
+                    const hash = window.location.hash;
+                    // Check if attempting to decode or video-encode
+                    if (hash === '#decodeView') {
+                        window.location.href = 'login.html?message=Please%20log%20in%20to%20decode%20and%20restore%20images.';
+                    } else if (hash === '#videoEncodeView') {
+                        window.location.href = 'login.html?message=Please%20log%20in%20to%20encode%20videos.';
+                    } else if (hash === '#encodeView') {
+                        // Check if they exceeded 2 free image encodings
+                        const count = parseInt(localStorage.getItem('codec64_guest_encode_count') || '0', 10);
+                        if (count >= 2) {
+                            window.location.href = 'signup.html?message=You%20have%20reached%20the%20limit%20of%202%20free%20encodings%20without%20an%20account.%20Please%20sign%20up%20to%20continue.';
+                        }
                     }
                 }
             }
@@ -437,29 +563,25 @@
 
     // Wait for config.js to finish loading credentials (async fetch),
     // then initialize Supabase and run auth checks.
-    function boot() {
+    async function boot() {
+        // Await the config promise — this guarantees config has resolved
+        // before we perform any auth checks or redirects.
+        await window.supabaseConfigPromise;
         initSupabase();
         Auth.updateNavAuth();
         
-        // Listen for hash changes to redirect unauthenticated users if they try to navigate away from the guide
         window.addEventListener('hashchange', () => {
-            const pathname = window.location.pathname;
-            const filename = pathname.substring(pathname.lastIndexOf('/') + 1);
+            const filename = getPageName();
             if (filename === 'app.html') {
                 Auth.updateNavAuth();
             }
         });
     }
 
-    // If config already fired before this script ran, boot immediately.
-    // Otherwise wait for the 'supabaseConfigReady' event from config.js.
-    if (window.supabaseConfig) {
-        if (document.readyState === 'loading') {
-            document.addEventListener('DOMContentLoaded', boot);
-        } else {
-            boot();
-        }
+    // Boot on DOM ready (or immediately if DOM already loaded)
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', boot);
     } else {
-        document.addEventListener('supabaseConfigReady', boot);
+        boot();
     }
 })();

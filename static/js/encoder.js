@@ -280,6 +280,16 @@ function performLazyEncoding(onSuccess, onError) {
       trackEvent("image_encoded", "Processing", "Encode");
     }
 
+    // Check if guest and increment count for this image
+    window.Auth.requireAuth().then(session => {
+      if (!session) {
+        let count = parseInt(localStorage.getItem('codec64_guest_encode_count') || '0', 10);
+        count++;
+        localStorage.setItem('codec64_guest_encode_count', count.toString());
+        console.log('[Encoder] Guest encode count:', count);
+      }
+    });
+
     updateAdv();
     if (onSuccess) onSuccess();
   };
@@ -288,8 +298,21 @@ function performLazyEncoding(onSuccess, onError) {
 }
 
 // ── Copy to clipboard ─────────────────────────────────────────────────────────
-function doCopy(card) {
+async function doCopy(card) {
   if (!uploadedImage) return;
+
+  const session = await window.Auth.requireAuth();
+  if (!session) {
+    const count = parseInt(localStorage.getItem('codec64_guest_encode_count') || '0', 10);
+    if (count >= 2) {
+      showToast('You have reached the limit of 2 free encodings without an account.', true);
+      setTimeout(() => {
+        window.location.href = 'signup.html?message=You%20have%20reached%20the%20limit%20of%202%20free%20encodings%20without%20an%20account.%20Please%20sign%20up%20to%20continue.';
+      }, 1500);
+      return;
+    }
+  }
+
   const badge = document.getElementById('copyBadge');
   const alertEl = document.getElementById('copyAlert');
   badge.textContent = '⏳ Encoding…';
@@ -329,8 +352,21 @@ function doCopy(card) {
 }
 
 // ── Build PNG ─────────────────────────────────────────────────────────────────
-function doSavePNG(card) {
+async function doSavePNG(card) {
   if (!uploadedImage) return;
+
+  const session = await window.Auth.requireAuth();
+  if (!session) {
+    const count = parseInt(localStorage.getItem('codec64_guest_encode_count') || '0', 10);
+    if (count >= 2) {
+      showToast('You have reached the limit of 2 free encodings without an account.', true);
+      setTimeout(() => {
+        window.location.href = 'signup.html?message=You%20have%20reached%20the%20limit%20of%202%20free%20encodings%20without%20an%20account.%20Please%20sign%20up%20to%20continue.';
+      }, 1500);
+      return;
+    }
+  }
+
   const badge = document.getElementById('pngBadge');
   badge.textContent = '⏳ Encoding…';
   announce('Encoding and building PNG file…');

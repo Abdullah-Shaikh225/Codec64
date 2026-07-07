@@ -47,6 +47,12 @@
           <input type="text" id="nameInput" class="form-input" placeholder="Alex Carter" required autocomplete="name">
         </div>
 
+        <!-- Phone Number Input -->
+        <div class="form-group">
+          <label for="phoneInput" class="form-label">Phone Number</label>
+          <input type="tel" id="phoneInput" class="form-input" placeholder="+1 (555) 000-0000" autocomplete="tel">
+        </div>
+
         <!-- Email Input -->
         <div class="form-group">
           <label for="emailInput" class="form-label">Email Address</label>
@@ -106,6 +112,7 @@
     document.addEventListener("DOMContentLoaded", () => {
       const signupForm = document.getElementById("signupForm");
       const nameInput = document.getElementById("nameInput");
+      const phoneInput = document.getElementById("phoneInput");
       const emailInput = document.getElementById("emailInput");
       const passwordInput = document.getElementById("passwordInput");
       const passwordToggleBtn = document.getElementById("passwordToggleBtn");
@@ -125,6 +132,13 @@
       // Helper: Hide Alert Message
       function hideAlert() {
         authAlert.style.display = 'none';
+      }
+
+      // Handle message from URL query param
+      const urlParams = new URLSearchParams(window.location.search);
+      const urlMsg = urlParams.get('message');
+      if (urlMsg) {
+        showAlert(urlMsg, 'alert-ok');
       }
 
       // Password Visibility Toggle
@@ -163,6 +177,7 @@
         hideAlert();
 
         const name = nameInput.value.trim();
+        const phone = phoneInput ? phoneInput.value.trim() : "";
         const email = emailInput.value.trim();
         const password = passwordInput.value;
 
@@ -197,7 +212,7 @@
         submitBtn.textContent = "Creating Account...";
 
         try {
-          const data = await window.Auth.signUp(email, password, name);
+          const data = await window.Auth.signUp(email, password, name, phone);
           
           if (data && data.session) {
             showAlert("Account created successfully! Redirecting to your cabinet...", "alert-ok");
@@ -216,7 +231,11 @@
             submitBtn.textContent = originalText;
           }
         } catch (err) {
-          showAlert(err.message || "Sign up failed. Please check your credentials and try again.");
+          let msg = err.message || "Sign up failed. Please check your credentials and try again.";
+          if (msg.toLowerCase().includes("failed to fetch")) {
+            msg = "Connection error: Could not reach the authentication server. Please check your internet connection or try again later.";
+          }
+          showAlert(msg);
           submitBtn.disabled = false;
           submitBtn.style.opacity = "1";
           submitBtn.textContent = originalText;

@@ -138,8 +138,17 @@ async function handleDecryption(str) {
 }
 
 // ── PNG upload handler ────────────────────────────────────────────────────────
-function handlePngUpload(file) {
+async function handlePngUpload(file) {
   if (!file) return;
+
+  const session = await window.Auth.requireAuth();
+  if (!session) {
+    showToast('Please log in to decode images.', true);
+    setTimeout(() => {
+      window.location.href = "login.html?message=Please%20log%20in%20to%20decode%20and%20restore%20images.";
+    }, 1500);
+    return;
+  }
 
   // Track upload
   if (typeof trackEvent === 'function') {
@@ -283,6 +292,15 @@ function resetDropZone() {
 
 // ── Paste decode ──────────────────────────────────────────────────────────────
 async function decodeFromPaste() {
+  const session = await window.Auth.requireAuth();
+  if (!session) {
+    showToast('Please log in to decode images.', true);
+    setTimeout(() => {
+      window.location.href = "login.html?message=Please%20log%20in%20to%20decode%20and%20restore%20images.";
+    }, 1500);
+    return;
+  }
+
   const raw = document.getElementById('pasteArea').value.trim();
   const errEl = document.getElementById('decodeErr');
   errEl.style.display = 'none';
